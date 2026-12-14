@@ -166,7 +166,7 @@
                     <x-input-error :messages="$errors->get('payment_gateway')" class="mt-2" />
                     <p class="text-sm text-gray-800 mt-2">
                         {{ __('Stripe requires STRIPE_KEY and STRIPE_SECRET to be set in the environment before it can be selected.') }}
-                        {{ __('PayPal requires PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET to be set in the environment before it can be selected.') }}
+                        {{ __('PayPal needs its keys saved below before it can be selected.') }}
                     </p>
                 </div>
 
@@ -175,6 +175,60 @@
                 </div>
             </form>
         </div>
+
+        @if (auth()->user()->hasRole('super_administrator'))
+            <div class="bg-white shadow sm:rounded-lg p-6 mt-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-1">{{ __('PayPal Settings') }}</h2>
+                <p class="text-lg text-gray-800 mb-2">{{ __('Get the keys from developer.paypal.com (Apps & Credentials). Start in sandbox, then switch to live.') }}</p>
+                <p class="text-sm text-red-700 mb-6">{{ __('PayPal cannot charge SDG or SAR. Only courses priced in a supported currency such as USD offer it; other courses keep bank transfer.') }}</p>
+
+                @if ($paypalStatus)
+                    <div class="mb-4 rounded-md bg-green-50 px-4 py-3 text-lg text-green-700">{{ $paypalStatus }}</div>
+                @endif
+                @if ($paypalError)
+                    <div class="mb-4 rounded-md bg-red-50 px-4 py-3 text-lg text-red-700">{{ $paypalError }}</div>
+                @endif
+
+                <form wire:submit="savePayPal" class="space-y-4">
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <x-input-label for="paypal_mode" :value="__('Mode')" />
+                            <select wire:model="paypal_mode" id="paypal_mode" class="rounded-md shadow-sm block mt-1 w-full">
+                                <option value="sandbox">{{ __('Sandbox (testing)') }}</option>
+                                <option value="live">{{ __('Live (real money)') }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <x-input-label for="paypal_client_id" :value="__('Client ID')" />
+                            <x-text-input wire:model="paypal_client_id" id="paypal_client_id" class="block mt-1 w-full" dir="ltr" autocomplete="off" />
+                            <x-input-error :messages="$errors->get('paypal_client_id')" class="mt-2" />
+                        </div>
+                        <div>
+                            <x-input-label for="paypal_client_secret" :value="__('Secret Key')" />
+                            <x-password-input wire:model="paypal_client_secret" id="paypal_client_secret" class="block mt-1 w-full" autocomplete="new-password" />
+                            <p class="mt-1 text-sm text-gray-600">{{ __('Leave blank to keep the saved password.') }}</p>
+                            <x-input-error :messages="$errors->get('paypal_client_secret')" class="mt-2" />
+                        </div>
+                        <div>
+                            <x-input-label for="paypal_webhook_id" :value="__('Webhook ID')" />
+                            <x-text-input wire:model="paypal_webhook_id" id="paypal_webhook_id" class="block mt-1 w-full" dir="ltr" autocomplete="off" />
+                            <x-input-error :messages="$errors->get('paypal_webhook_id')" class="mt-2" />
+                        </div>
+                    </div>
+
+                    <div class="rounded-md border border-gray-300 p-3 text-sm text-gray-800">
+                        <p>{{ __('In PayPal, add a webhook with this address and copy its ID here. Without it, paid students are not enrolled.') }}</p>
+                        <p dir="ltr" class="mt-1 font-semibold break-all">{{ route('webhooks.paypal') }}</p>
+                        <p dir="ltr" class="mt-1 break-all">BILLING.SUBSCRIPTION.ACTIVATED, PAYMENT.SALE.COMPLETED, BILLING.SUBSCRIPTION.PAYMENT.FAILED, PAYMENT.SALE.DENIED</p>
+                    </div>
+
+                    <div class="flex justify-end gap-2">
+                        <x-secondary-button wire:click="testPayPal">{{ __('Test Connection') }}</x-secondary-button>
+                        <x-primary-button>{{ __('Save') }}</x-primary-button>
+                    </div>
+                </form>
+            </div>
+        @endif
 
         <div class="bg-white shadow sm:rounded-lg p-6 mt-6">
             <h2 class="text-lg font-semibold text-gray-900 mb-1">{{ __('Lecturer Commission Defaults') }}</h2>

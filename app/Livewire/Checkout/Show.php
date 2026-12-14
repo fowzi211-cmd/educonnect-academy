@@ -6,6 +6,8 @@ use App\Models\BankAccount;
 use App\Models\Coupon;
 use App\Models\Course;
 use App\Services\Payments\PaymentGatewayManager;
+use App\Services\Payments\PayPalGateway;
+use Illuminate\Http\Client\HttpClientException;
 use App\Services\Payments\PaymentService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -45,6 +47,11 @@ class Show extends Component
         // "test" gets bank transfer only.
         $this->onlinePaymentAvailable = $gateways->activeDriverName() !== 'test'
             || app()->environment('local', 'testing');
+
+        // PayPal cannot charge every currency; those courses are paid by bank transfer.
+        if ($gateways->activeDriverName() === 'paypal' && ! in_array($course->currency, PayPalGateway::CURRENCIES, true)) {
+            $this->onlinePaymentAvailable = false;
+        }
 
         if (! $this->onlinePaymentAvailable) {
             $this->paymentMethod = 'bank_transfer';
@@ -95,6 +102,11 @@ class Show extends Component
             $result = $payments->initiateSubscription(Auth::user(), $this->course, $this->appliedCoupon, $gatewayName);
         } catch (\RuntimeException $e) {
             $this->addError('subscribe', $e->getMessage());
+
+            return;
+        } catch (HttpClientException $e) {
+            report($e);
+            $this->addError('subscribe', __('The payment provider could not be reached. Please try bank transfer or try again later.'));
 
             return;
         }

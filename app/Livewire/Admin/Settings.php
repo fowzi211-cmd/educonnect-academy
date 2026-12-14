@@ -6,6 +6,9 @@ use App\Models\AuditLog;
 use App\Models\Setting;
 use App\Services\Payments\PaymentGatewayManager;
 use App\Support\MailSettings;
+use App\Support\PayPalSettings;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
@@ -79,8 +82,24 @@ class Settings extends Component
 
     public ?string $mailError = null;
 
+    public string $paypal_mode = 'sandbox';
+
+    public string $paypal_client_id = '';
+
+    /** Write-only: never filled from storage. */
+    public string $paypal_client_secret = '';
+
+    public string $paypal_webhook_id = '';
+
+    public ?string $paypalStatus = null;
+
+    public ?string $paypalError = null;
+
     public function mount(): void
     {
+        $this->paypal_mode = (string) Setting::get('paypal.mode', 'sandbox');
+        $this->paypal_client_id = (string) Setting::get('paypal.client_id', '');
+        $this->paypal_webhook_id = (string) Setting::get('paypal.webhook_id', '');
         $this->mail_from_address = (string) Setting::get('mail.from_address', '');
         $this->mail_from_name = (string) Setting::get('mail.from_name', Setting::get('branding.platform_name', config('app.name')));
         $this->mail_host = (string) Setting::get('mail.host', '');
@@ -163,7 +182,7 @@ class Settings extends Component
         }
 
         if ($validated['payment_gateway'] === 'paypal' && (! config('services.paypal.client_id') || ! config('services.paypal.client_secret'))) {
-            $this->addError('payment_gateway', __('PayPal is not configured yet — set PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET in the environment first.'));
+            $this->addError('payment_gateway', __('PayPal is not configured yet — enter the PayPal keys below first.'));
 
             return;
         }
@@ -294,6 +313,69 @@ class Settings extends Component
         } catch (Throwable $e) {
             report($e);
             $this->mailError = __('The message could not be sent: :reason', ['reason' => Str::limit($e->getMessage(), 200)]);
+        }
+    }
+
+    public function savePayPal(): void
+    {
+        abort_unless(Auth::user()->hasRole('super_administrator'), 403);
+        $this->reset(['paypalStatus', 'paypalError']);
+
+        $this->paypal_client_id = trim($this->paypal_client_id);
+        $newAccount = $this->paypal_client_id !== Setting::get('paypal.client_id');
+
+        $validated = $this->validate([
+            'paypal_mode' => ['required', 'in:sandbox,live'],
+            'paypal_client_id' => ['required', 'string', 'max:255'],
+            'paypal_client_secret' => [$newAccount ? 'required' : 'nullable', 'string', 'max:255'],
+            'paypal_webhook_id' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        Setting::set('paypal.mode', $validated['paypal_mode'], 'payment');
+        Setting::set('paypal.client_id', $validated['paypal_client_id'], 'payment');
+        Setting::set('paypal.webhook_id', trim($validated['paypal_webhook_id'] ?? ''), 'payment');
+
+        if ($validated['paypal_client_secret'] !== '') {
+            Setting::set('paypal.client_secret', Crypt::encryptString(trim($validated['paypal_client_secret'])), 'payment');
+        }
+
+        AuditLog::record('settings.paypal.updated', new: collect($validated)->except('paypal_client_secret')->all());
+
+        // Tokens issued for the previous keys must not be reused.
+        Cache::forget('paypal_access_token_sandbox');
+        Cache::forget('paypal_access_token_live');
+        PayPalSettings::apply();
+
+        $this->paypal_client_secret = '';
+        $this->paypalStatus = __('PayPal settings saved. Test the connection to check them.');
+    }
+
+    public function testPayPal(): void
+    {
+        abort_unless(Auth::user()->hasRole('super_administrator'), 403);
+        $this->reset(['paypalStatus', 'paypalError']);
+
+        if (! config('services.paypal.client_id') || ! config('services.paypal.client_secret')) {
+            $this->paypalError = __('Enter and save the PayPal keys first.');
+
+            return;
+        }
+
+        $base = config('services.paypal.mode') === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+
+        try {
+            $response = Http::asForm()->timeout(20)
+                ->withBasicAuth(config('services.paypal.client_id'), config('services.paypal.client_secret'))
+                ->post($base.'/v1/oauth2/token', ['grant_type' => 'client_credentials']);
+
+            if ($response->successful()) {
+                $this->paypalStatus = __('Connected to PayPal successfully.');
+            } else {
+                $this->paypalError = __('PayPal rejected the keys. Check the Client ID, the secret and the mode.');
+            }
+        } catch (Throwable $e) {
+            report($e);
+            $this->paypalError = __('PayPal could not be reached. Try again later.');
         }
     }
 

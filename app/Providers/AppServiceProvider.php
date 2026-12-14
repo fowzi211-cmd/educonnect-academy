@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Services\Payments\PaymentGatewayManager;
 use App\Services\Payments\PaymentService;
 use App\Support\MailSettings;
+use App\Support\PayPalSettings;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         MailSettings::apply();
+        PayPalSettings::apply();
 
         // Self-registration: one message that confirms the account and verifies the email.
         VerifyEmail::toMailUsing(function (object $user, string $url) {

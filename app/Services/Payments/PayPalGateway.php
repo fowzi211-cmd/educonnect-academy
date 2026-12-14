@@ -27,6 +27,12 @@ use RuntimeException;
  */
 class PayPalGateway implements PaymentGatewayContract
 {
+    /** Currencies PayPal can charge (two-decimal ones). SDG and SAR are not among them. */
+    public const CURRENCIES = [
+        'AUD', 'BRL', 'CAD', 'CHF', 'CNY', 'CZK', 'DKK', 'EUR', 'GBP', 'HKD', 'ILS',
+        'MXN', 'MYR', 'NOK', 'NZD', 'PHP', 'PLN', 'SEK', 'SGD', 'THB', 'USD',
+    ];
+
     public function __construct(protected PayPalClient $client) {}
 
     public function name(): string
