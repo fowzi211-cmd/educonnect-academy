@@ -5,6 +5,12 @@ namespace App\Livewire\Admin;
 use App\Models\AuditLog;
 use App\Models\Setting;
 use App\Services\Payments\PaymentGatewayManager;
+use App\Support\MailSettings;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Throwable;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -56,8 +62,30 @@ class Settings extends Component
 
     public bool $platformConfigSaved = false;
 
+    public string $mail_from_address = '';
+
+    public string $mail_from_name = '';
+
+    public string $mail_host = '';
+
+    public int $mail_port = 587;
+
+    public string $mail_username = '';
+
+    /** Write-only: never filled from storage. */
+    public string $mail_password = '';
+
+    public ?string $mailStatus = null;
+
+    public ?string $mailError = null;
+
     public function mount(): void
     {
+        $this->mail_from_address = (string) Setting::get('mail.from_address', '');
+        $this->mail_from_name = (string) Setting::get('mail.from_name', Setting::get('branding.platform_name', config('app.name')));
+        $this->mail_host = (string) Setting::get('mail.host', '');
+        $this->mail_port = (int) Setting::get('mail.port', 587);
+        $this->mail_username = (string) Setting::get('mail.username', '');
         $this->platform_name = Setting::get('branding.platform_name', config('app.name'));
         $this->primary_color = Setting::get('branding.primary_color', '#4f46e5');
         $this->secondary_color = Setting::get('branding.secondary_color', '#0ea5e9');
@@ -199,6 +227,74 @@ class Settings extends Component
         AuditLog::record('settings.platform_config.updated', old: $old, new: $validated);
 
         $this->platformConfigSaved = true;
+    }
+
+    /**
+     * Super administrators only: whoever controls the outgoing server can read
+     * password-reset links.
+     */
+    protected function authorizeMail(): void
+    {
+        abort_unless(Auth::user()->hasRole('super_administrator'), 403);
+    }
+
+    public function saveMail(): void
+    {
+        $this->authorizeMail();
+        $this->reset(['mailStatus', 'mailError']);
+
+        // A stored password must never be sent to a different server or account.
+        $destinationChanged = $this->mail_host !== Setting::get('mail.host')
+            || $this->mail_username !== Setting::get('mail.username');
+
+        $validated = $this->validate([
+            'mail_from_address' => ['required', 'email', 'max:255'],
+            'mail_from_name' => ['required', 'string', 'max:255'],
+            'mail_host' => ['required', 'string', 'max:255'],
+            'mail_port' => ['required', 'integer', 'between:1,65535'],
+            'mail_username' => ['required', 'string', 'max:255'],
+            'mail_password' => [$destinationChanged ? 'required' : 'nullable', 'string', 'max:255'],
+        ]);
+
+        foreach (['from_address', 'from_name', 'host', 'port', 'username'] as $key) {
+            Setting::set("mail.{$key}", $validated["mail_{$key}"], 'mail');
+        }
+
+        if ($validated['mail_password'] !== '') {
+            // Google shows app passwords in groups of four; the spaces are not part of them.
+            $password = str_contains($validated['mail_host'], 'gmail')
+                ? str_replace(' ', '', $validated['mail_password'])
+                : $validated['mail_password'];
+
+            Setting::set('mail.password', Crypt::encryptString($password), 'mail');
+        }
+
+        AuditLog::record('settings.mail.updated', new: collect($validated)->except('mail_password')->all());
+
+        MailSettings::apply();
+        Mail::purge('smtp');
+
+        $this->mail_password = '';
+        $this->mailStatus = __('Email settings saved. Send a test message to check them.');
+    }
+
+    public function sendTestEmail(): void
+    {
+        $this->authorizeMail();
+        $this->reset(['mailStatus', 'mailError']);
+
+        $to = Auth::user()->email;
+
+        try {
+            Mail::raw(__('This is a test message from :platform.', ['platform' => $this->platform_name]), function ($message) use ($to) {
+                $message->to($to)->subject(__('Test email'));
+            });
+
+            $this->mailStatus = __('Test message sent to :email. Check your inbox and spam folder.', ['email' => $to]);
+        } catch (Throwable $e) {
+            report($e);
+            $this->mailError = __('The message could not be sent: :reason', ['reason' => Str::limit($e->getMessage(), 200)]);
+        }
     }
 
     public function render()

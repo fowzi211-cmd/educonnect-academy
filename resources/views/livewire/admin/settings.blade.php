@@ -83,6 +83,61 @@
             </form>
         </div>
 
+        @if (auth()->user()->hasRole('super_administrator'))
+            <div class="bg-white shadow sm:rounded-lg p-6 mt-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-1">{{ __('Official Email') }}</h2>
+                <p class="text-lg text-gray-800 mb-6">{{ __('The address the platform sends from: account confirmations, password links and notifications. For Gmail use smtp.gmail.com, port 587, and an app password.') }}</p>
+
+                @if ($mailStatus)
+                    <div class="mb-4 rounded-md bg-green-50 px-4 py-3 text-lg text-green-700">{{ $mailStatus }}</div>
+                @endif
+                @if ($mailError)
+                    <div class="mb-4 rounded-md bg-red-50 px-4 py-3 text-lg text-red-700">{{ $mailError }}</div>
+                @endif
+
+                <form wire:submit="saveMail" class="space-y-4">
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <x-input-label for="mail_from_address" :value="__('Official Email Address')" />
+                            <x-text-input wire:model="mail_from_address" id="mail_from_address" class="block mt-1 w-full" type="email" dir="ltr" />
+                            <x-input-error :messages="$errors->get('mail_from_address')" class="mt-2" />
+                        </div>
+                        <div>
+                            <x-input-label for="mail_from_name" :value="__('Sender Name')" />
+                            <x-text-input wire:model="mail_from_name" id="mail_from_name" class="block mt-1 w-full" />
+                            <x-input-error :messages="$errors->get('mail_from_name')" class="mt-2" />
+                        </div>
+                        <div>
+                            <x-input-label for="mail_host" :value="__('Mail Server (SMTP)')" />
+                            <x-text-input wire:model="mail_host" id="mail_host" class="block mt-1 w-full" dir="ltr" placeholder="smtp.gmail.com" />
+                            <x-input-error :messages="$errors->get('mail_host')" class="mt-2" />
+                        </div>
+                        <div>
+                            <x-input-label for="mail_port" :value="__('Port')" />
+                            <x-text-input wire:model="mail_port" id="mail_port" class="block mt-1 w-full" type="number" dir="ltr" />
+                            <x-input-error :messages="$errors->get('mail_port')" class="mt-2" />
+                        </div>
+                        <div>
+                            <x-input-label for="mail_username" :value="__('Mail Username')" />
+                            <x-text-input wire:model="mail_username" id="mail_username" class="block mt-1 w-full" dir="ltr" autocomplete="off" />
+                            <x-input-error :messages="$errors->get('mail_username')" class="mt-2" />
+                        </div>
+                        <div>
+                            <x-input-label for="mail_password" :value="__('Mail Password')" />
+                            <x-password-input wire:model="mail_password" id="mail_password" class="block mt-1 w-full" autocomplete="new-password" />
+                            <p class="mt-1 text-sm text-gray-600">{{ __('Leave blank to keep the saved password.') }}</p>
+                            <x-input-error :messages="$errors->get('mail_password')" class="mt-2" />
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2">
+                        <x-secondary-button wire:click="sendTestEmail">{{ __('Send Test Message') }}</x-secondary-button>
+                        <x-primary-button>{{ __('Save') }}</x-primary-button>
+                    </div>
+                </form>
+            </div>
+        @endif
+
         <div class="bg-white shadow sm:rounded-lg p-6 mt-6">
             <h2 class="text-lg font-semibold text-gray-900 mb-1">{{ __('Payment Gateway') }}</h2>
             <p class="text-lg text-gray-800 mb-6">{{ __('Choose which payment provider handles course subscriptions. Switching takes effect immediately for new checkouts.') }}</p>

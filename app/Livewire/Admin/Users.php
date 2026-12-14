@@ -4,6 +4,7 @@ namespace App\Livewire\Admin;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Notifications\AccountOpened;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -160,10 +161,9 @@ class Users extends Component
 
         AuditLog::record('user.created', subject: $user, new: ['email' => $user->email, 'role' => $role, 'password_set_by_admin' => $password !== null]);
 
-        // An admin-chosen password replaces the "set your own" email flow.
-        if ($password === null) {
-            Password::sendResetLink(['email' => $user->email]);
-        }
+        // Confirm the new account; without an admin-chosen password the message
+        // also carries the link to choose one.
+        $user->notify(new AccountOpened($password === null ? Password::createToken($user) : null));
 
         return $user;
     }

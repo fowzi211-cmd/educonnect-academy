@@ -5,8 +5,8 @@ namespace Tests\Feature;
 use App\Livewire\Admin\Users;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Notifications\AccountOpened;
 use Database\Seeders\RoleSeeder;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -118,7 +118,7 @@ class AdminUserPasswordTest extends TestCase
         $this->assertSame(0, DB::table('sessions')->where('user_id', $student->id)->count());
     }
 
-    public function test_creating_a_user_with_a_password_skips_the_reset_email(): void
+    public function test_creating_a_user_with_a_password_sends_a_confirmation_without_the_password(): void
     {
         Notification::fake();
 
@@ -134,10 +134,10 @@ class AdminUserPasswordTest extends TestCase
 
         $created = User::where('email', 'new.person@example.com')->firstOrFail();
         $this->assertTrue(Hash::check(self::NEW_PASSWORD, $created->password));
-        Notification::assertNothingSent();
+        Notification::assertSentTo($created, AccountOpened::class, fn (AccountOpened $n) => $n->setPasswordToken === null);
     }
 
-    public function test_creating_a_user_without_a_password_still_emails_a_reset_link(): void
+    public function test_creating_a_user_without_a_password_emails_a_link_to_set_one(): void
     {
         Notification::fake();
 
@@ -149,7 +149,7 @@ class AdminUserPasswordTest extends TestCase
             ->call('create')
             ->assertHasNoErrors();
 
-        Notification::assertSentTo(User::where('email', 'emailed.person@example.com')->first(), ResetPassword::class);
+        Notification::assertSentTo(User::where('email', 'emailed.person@example.com')->first(), AccountOpened::class);
     }
 
     public function test_a_regular_admin_cannot_change_a_super_admins_password(): void
