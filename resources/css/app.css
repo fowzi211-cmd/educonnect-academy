@@ -352,3 +352,40 @@ html header button.bg-white.border {
         overflow-x: auto;
     }
 }
+
+/*
+ * Phones: breathing room. Signed-in pages only add side padding from 640px up
+ * (sm:px-6), so below that their cards touched the screen edges.
+ */
+@media (max-width: 639px) {
+    /* A side margin around every page container. */
+    html main [class*="sm:px-6"] {
+        padding-inline: 1rem;
+    }
+    /* Cards are rounded from 640px up only; round them on phones too. */
+    html main .bg-white.shadow,
+    html main .bg-white.shadow-sm {
+        border-radius: 0.75rem;
+    }
+    /* Less empty space above and below, smaller padding inside cards. */
+    html main .py-12 {
+        padding-top: 1.25rem;
+        padding-bottom: 1.5rem;
+    }
+    html header .py-6 {
+        padding-top: 0.9rem;
+        padding-bottom: 0.9rem;
+    }
+    html main .p-6 {
+        padding: 1.1rem;
+    }
+    /* Two or three fields side by side are too cramped on a phone. */
+    html main form .grid.grid-cols-2:not([class*="sm:grid-cols"]),
+    html main form .grid.grid-cols-3:not([class*="sm:grid-cols"]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    /* Menu buttons take less room. */
+    html header .menu-btn {
+        padding: 0.2rem 0.65rem;
+    }
+}
