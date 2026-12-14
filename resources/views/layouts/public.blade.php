@@ -66,11 +66,8 @@
                                     {{ __('Dashboard') }}
                                 </a>
                             @else
-                                <a href="{{ route('login') }}" wire:navigate class="hidden sm:inline text-sm font-medium text-gray-600 hover:text-gray-900">
+                                <a href="{{ route('login') }}" wire:navigate class="rounded-md px-4 py-2 text-sm font-semibold text-white btn-brand shadow-sm whitespace-nowrap">
                                     {{ __('Log in') }}
-                                </a>
-                                <a href="{{ route('register') }}" wire:navigate class="rounded-md px-4 py-2 text-sm font-semibold text-white btn-brand shadow-sm">
-                                    {{ __('Register') }}
                                 </a>
                             @endauth
                         </div>

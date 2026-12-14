@@ -63,5 +63,7 @@
         <div class="mt-8">
             {{ $courses->links() }}
         </div>
+
+        <x-register-prompt class="mt-10" />
     </div>
 </div>

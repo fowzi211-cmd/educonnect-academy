@@ -77,12 +77,11 @@
                             </a>
                         @endif
                     @else
-                        <p class="mt-1 text-sm text-gray-600">
-                            <a href="{{ route('login') }}" wire:navigate class="underline">{{ __('Log in') }}</a>
-                            {{ __('or') }}
-                            <a href="{{ route('register') }}" wire:navigate class="underline">{{ __('create an account') }}</a>
-                            {{ __('to subscribe.') }}
-                        </p>
+                        <p class="mt-1 text-sm text-gray-600">{{ __('Log in to subscribe to this course.') }}</p>
+                        <a href="{{ route('login') }}" wire:navigate class="mt-3 inline-block rounded-md px-4 py-2 text-sm font-medium text-white bg-gray-900">
+                            {{ __('Log in') }}
+                        </a>
+                        <x-register-prompt class="mt-4" />
                     @endauth
                 </div>
             </div>

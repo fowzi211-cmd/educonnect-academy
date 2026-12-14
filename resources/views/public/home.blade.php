@@ -19,10 +19,7 @@
                 {{ __('Dr. Nada Center connects students with qualified lecturers through scheduled live lessons and recorded video courses — subscribe monthly and learn at your own pace.') }}
             </p>
             <div class="mt-10 flex flex-wrap justify-center gap-3">
-                <a href="{{ route('register') }}" wire:navigate class="rounded-lg px-6 py-3 text-sm font-semibold text-gray-900 bg-white hover:bg-gray-100 shadow-lg shadow-black/10 transition">
-                    {{ __('Get Started Free') }}
-                </a>
-                <a href="{{ route('courses.index') }}" wire:navigate class="rounded-lg px-6 py-3 text-sm font-semibold text-white ring-1 ring-white/40 hover:bg-white/10 transition">
+                <a href="{{ route('courses.index') }}" wire:navigate class="rounded-lg px-6 py-3 text-sm font-semibold text-gray-900 bg-white hover:bg-gray-100 shadow-lg shadow-black/10 transition">
                     {{ __('Browse Courses') }}
                 </a>
             </div>

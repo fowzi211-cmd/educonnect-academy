@@ -1171,7 +1171,7 @@
     "Test message sent to :email. Check your inbox and spam folder.": "أُرسلت رسالة تجريبية إلى :email. تحقق من الوارد والبريد غير المرغوب.",
     "The message could not be sent: :reason": "تعذّر إرسال الرسالة: :reason",
     "Education": "التعليم",
-    "People": "الأشخاص",
+    "People": "الأعضاء",
     "Administration": "الإدارة",
     "Help": "المساعدة",
     "About the Center": "عن المركز",
@@ -1194,5 +1194,6 @@
     "PayPal needs its keys saved below before it can be selected.": "يجب حفظ مفاتيح باي بال أدناه قبل اختياره.",
     "PayPal is not configured yet — enter the PayPal keys below first.": "لم يُضبط باي بال بعد — أدخل المفاتيح أدناه أولاً.",
     "The payment provider could not be reached. Please try bank transfer or try again later.": "تعذّر الوصول إلى مزود الدفع. استخدم التحويل البنكي أو حاول لاحقاً.",
-    "PayPal is offered only for USD courses; SDG courses are paid by bank transfer.": "يظهر باي بال في دورات الدولار فقط، أما دورات الجنيه فتُدفع بالتحويل البنكي."
+    "PayPal is offered only for USD courses; SDG courses are paid by bank transfer.": "يظهر باي بال في دورات الدولار فقط، أما دورات الجنيه فتُدفع بالتحويل البنكي.",
+    "Log in to subscribe to this course.": "سجّل الدخول للاشتراك في هذه الدورة."
 }
