@@ -12,7 +12,7 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['"Times New Roman"', 'Times', '"Noto Naskh Arabic"', ...defaultTheme.fontFamily.serif],
             },
         },
     },

@@ -25,14 +25,79 @@
 }
 
 /*
- * Arabic typography (applies to every page: they all share this stylesheet and
- * <html dir="rtl"> is set by the layouts). Arabic needs a purpose-built face,
- * looser line spacing, and no letter-spacing: tracking breaks the joined letters
- * and the tight leading utilities make the text look crowded.
+ * Site theme requested by the owner: Times New Roman, near-black text and dark
+ * borders around cards, tables and fields. Times New Roman is not bundled (it is
+ * a licensed system font); devices without it fall back to their serif face.
  */
+:root {
+    --ink: #000;
+    --line: #111;
+}
+html body,
+html .font-sans {
+    font-family: 'Times New Roman', Times, 'Noto Naskh Arabic', serif;
+}
+
+/* Text: gray utilities become black, except on the dark footer/banner areas. */
+html body,
+html .text-gray-500,
+html .text-gray-600,
+html .text-gray-700,
+html .text-gray-800,
+html .text-gray-900 {
+    color: var(--ink);
+}
+html .bg-gray-900 .text-gray-500,
+html .bg-gray-900 .text-gray-600 {
+    color: #d1d5db;
+}
+
+/* Existing borders and dividers. */
+html .border-gray-50,
+html .border-gray-100,
+html .border-gray-200,
+html .border-gray-300,
+html .border-gray-400,
+html .border-indigo-200 {
+    border-color: var(--line);
+}
+html .divide-gray-50 > * + *,
+html .divide-gray-100 > * + *,
+html .divide-gray-200 > * + * {
+    border-color: var(--line);
+}
+
+/* Cards, panels and dropdowns are drawn with shadows only: give them a frame. */
+html .bg-white.shadow,
+html .bg-white.shadow-sm,
+html .bg-white.shadow-lg,
+html .bg-white.shadow-xl {
+    border: 1px solid var(--line);
+}
+
+/* Tables. */
+html table {
+    border-collapse: collapse;
+}
+html table th,
+html table td {
+    border: 1px solid var(--line);
+}
+
+/* Form fields. */
+html input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html select,
+html textarea {
+    border: 1px solid var(--line);
+}
+html input[type="checkbox"],
+html input[type="radio"] {
+    border-color: var(--line);
+}
+
+/* Arabic: looser line spacing and no letter-spacing (tracking breaks joined letters). */
 html[dir="rtl"] body,
 html[dir="rtl"] .font-sans {
-    font-family: 'IBM Plex Sans Arabic', 'Figtree', ui-sans-serif, system-ui, 'Segoe UI', Tahoma, sans-serif;
     line-height: 1.75;
 }
 html[dir="rtl"] [class*="tracking-"] {
