@@ -95,6 +95,108 @@ html input[type="radio"] {
     border-color: var(--line);
 }
 
+/*
+ * Buttons: a dark frame, and a color that says what the button does.
+ * Blue = save/create, green = approve/publish/pay, orange = send for review,
+ * red = delete/reject, sky = cancel/secondary, yellow = home-page call to action.
+ */
+html .btn-brand,
+html button.bg-indigo-600,
+html a.bg-indigo-600,
+html button.bg-gray-900,
+html a.bg-gray-900,
+html button.bg-gray-800,
+html a.bg-gray-800 {
+    background-image: linear-gradient(180deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border: 2px solid var(--line);
+    box-shadow: 0 3px 0 var(--line);
+}
+html button[wire\:click^="publish"],
+html button[wire\:click^="approve"],
+html button[wire\:click^="subscribe"],
+html button[wire\:click^="confirmPay"],
+html button[wire\:click^="startAttempt"] {
+    background-image: linear-gradient(180deg, #059669, #047857);
+}
+html button[wire\:click^="submitForReview"],
+html button[wire\:click^="requestRevision"],
+html button[wire\:click^="suspend"].bg-white {
+    background-image: linear-gradient(180deg, #d97706, #b45309);
+    color: #fff;
+}
+html button.bg-red-600 {
+    background-image: linear-gradient(180deg, #dc2626, #b91c1c);
+    border: 2px solid var(--line);
+    box-shadow: 0 3px 0 var(--line);
+}
+html button.bg-white.border {
+    background-color: #e0f2fe;
+    border: 2px solid var(--line);
+    box-shadow: 0 3px 0 var(--line);
+    color: var(--ink);
+}
+html a.bg-white.text-gray-900.rounded-lg {
+    background-color: #fbbf24;
+    border: 2px solid var(--line);
+    box-shadow: 0 3px 0 var(--line);
+}
+
+/* Second home-page button, next to the yellow one. */
+html a.rounded-lg.text-white.ring-1 {
+    background-color: #0f766e;
+    border: 2px solid var(--line);
+    box-shadow: 0 3px 0 var(--line);
+}
+
+/* Press feedback. */
+html .btn-brand:hover,
+html button.bg-red-600:hover,
+html button.bg-white.border:hover,
+html a.bg-white.text-gray-900.rounded-lg:hover {
+    filter: brightness(1.08);
+}
+html .btn-brand:active,
+html button.bg-red-600:active,
+html button.bg-white.border:active,
+html a.bg-white.text-gray-900.rounded-lg:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--line);
+}
+
+/* Actions written as underlined text (table rows, lists) become small buttons. */
+html button.underline,
+html table a.underline,
+html table button {
+    display: inline-block;
+    margin: 0.15rem;
+    padding: 0.1rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background-color: #dbeafe;
+    color: #1e3a8a;
+    text-decoration: none;
+}
+html button.underline.text-red-600,
+html table button.text-red-600 {
+    background-color: #fee2e2;
+    color: #7f1d1d;
+}
+html button.underline.text-amber-600,
+html button.underline.text-amber-700,
+html table button.text-amber-600,
+html table button.text-amber-700 {
+    background-color: #fef3c7;
+    color: #78350f;
+}
+html button.underline.text-green-600,
+html button.underline.text-green-700,
+html table button.text-green-600,
+html table button.text-green-700 {
+    background-color: #dcfce7;
+    color: #14532d;
+}
+
 /* Arabic: looser line spacing and no letter-spacing (tracking breaks joined letters). */
 html[dir="rtl"] body,
 html[dir="rtl"] .font-sans {
