@@ -6,6 +6,7 @@ use App\Models\CommissionEarning;
 use App\Models\PayoutRequest;
 use App\Models\Setting;
 use App\Services\Finance\PayoutService;
+use App\Support\Money;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -41,9 +42,9 @@ class Earnings extends Component
         return view('livewire.lecturer.earnings', [
             'earnings' => CommissionEarning::where('user_id', $user->id)->with('course')->latest()->paginate(15),
             'payoutRequests' => PayoutRequest::where('user_id', $user->id)->latest('requested_at')->get(),
-            'availableBalance' => $payouts->availableBalance($user),
+            'balances' => $payouts->availableBalances($user),
             'payoutThreshold' => (float) Setting::get('commission.payout_threshold', 0),
-            'totalPaid' => CommissionEarning::where('user_id', $user->id)->where('status', CommissionEarning::STATUS_PAID)->sum('amount'),
+            'totalPaid' => Money::totals(CommissionEarning::where('user_id', $user->id)->where('status', CommissionEarning::STATUS_PAID)),
         ]);
     }
 }

@@ -25,9 +25,13 @@ class PayoutService
             ->whereNull('payout_request_id');
     }
 
-    public function availableBalance(User $lecturer): float
+    /** @return array<string, float> unpaid balance keyed by currency */
+    public function availableBalances(User $lecturer): array
     {
-        return (float) $this->unpaidEarningsQuery($lecturer)->get()->sum->netAmount();
+        return $this->unpaidEarningsQuery($lecturer)->get()
+            ->groupBy('currency')
+            ->map(fn ($earnings) => round((float) $earnings->sum->netAmount(), 2))
+            ->all();
     }
 
     public function requestPayout(User $lecturer): PayoutRequest
@@ -38,11 +42,15 @@ class PayoutService
             throw new RuntimeException(__('You have no unpaid earnings to request a payout for.'));
         }
 
-        $currency = $earnings->first()->currency;
+        $threshold = (float) Setting::get('commission.payout_threshold', 0);
+
+        // One request per currency: take the first whose balance reaches the threshold.
+        $currency = collect($this->availableBalances($lecturer))
+            ->filter(fn ($total) => $total > 0 && $total >= $threshold)
+            ->keys()
+            ->first() ?? $earnings->first()->currency;
         $eligible = $earnings->where('currency', $currency);
         $amount = round((float) $eligible->sum->netAmount(), 2);
-
-        $threshold = (float) Setting::get('commission.payout_threshold', 0);
 
         if ($amount < $threshold) {
             throw new RuntimeException(__('Your unpaid balance of :amount is below the minimum payout threshold of :threshold.', [

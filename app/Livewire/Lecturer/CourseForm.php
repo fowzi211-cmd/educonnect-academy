@@ -5,7 +5,7 @@ namespace App\Livewire\Lecturer;
 use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Course;
-use App\Models\Setting;
+use App\Support\Money;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -36,6 +36,8 @@ class CourseForm extends Component
 
     public ?string $one_time_price = null;
 
+    public string $currency = '';
+
     public ?int $trial_period_days = null;
 
     public ?int $max_students = null;
@@ -50,6 +52,8 @@ class CourseForm extends Component
 
     public function mount(?Course $course = null): void
     {
+        $this->currency = Money::defaultCurrency();
+
         if ($course && $course->exists) {
             abort_unless($course->isEditableBy(Auth::user()), 403);
 
@@ -66,6 +70,7 @@ class CourseForm extends Component
             $this->trial_period_days = $course->trial_period_days;
             $this->max_students = $course->max_students;
             $this->certificate_available = $course->certificate_available;
+            $this->currency = $course->currency ?: $this->currency;
         }
     }
 
@@ -81,6 +86,7 @@ class CourseForm extends Component
             'delivery_format' => ['required', 'in:'.implode(',', Course::DELIVERY_FORMATS)],
             'monthly_price' => ['nullable', 'numeric', 'min:0', 'max:99999'],
             'one_time_price' => ['nullable', 'numeric', 'min:0', 'max:99999'],
+            'currency' => ['required', 'in:'.implode(',', Money::courseCurrencies($this->course?->currency))],
             'trial_period_days' => ['nullable', 'integer', 'min:0', 'max:365'],
             'max_students' => ['nullable', 'integer', 'min:1'],
             'certificate_available' => ['boolean'],
@@ -100,8 +106,6 @@ class CourseForm extends Component
         } else {
             $validated['created_by'] = Auth::id();
             $validated['status'] = Course::STATUS_DRAFT;
-            $validated['currency'] = Setting::get('branding.default_currency', config('platform.default_currency'));
-
             $this->course = Course::create($validated);
             $this->course->lecturers()->attach(Auth::id(), ['is_primary' => true]);
 

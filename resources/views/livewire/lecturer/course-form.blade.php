@@ -120,17 +120,24 @@
                         </div>
                     </div>
 
-                    @php
-                        $platformCurrency = $course?->currency ?? \App\Models\Setting::get('branding.default_currency', config('platform.default_currency'));
-                    @endphp
+                    <div>
+                        <x-input-label for="currency" :value="__('Currency')" />
+                        <select wire:model.live="currency" id="currency" class="rounded-md shadow-sm block mt-1 w-full">
+                            @foreach (\App\Support\Money::courseCurrencies($course?->currency) as $code)
+                                <option value="{{ $code }}">{{ $code }}</option>
+                            @endforeach
+                        </select>
+                        <p class="mt-1 text-sm text-gray-600">{{ __('PayPal is offered only for USD courses; SDG courses are paid by bank transfer.') }}</p>
+                        <x-input-error :messages="$errors->get('currency')" class="mt-2" />
+                    </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <x-input-label for="monthly_price" :value="__('Monthly Price (:currency)', ['currency' => $platformCurrency])" />
+                            <x-input-label for="monthly_price" :value="__('Monthly Price (:currency)', ['currency' => $currency])" />
                             <x-text-input wire:model="monthly_price" id="monthly_price" class="block mt-1 w-full" type="number" step="0.01" min="0" placeholder="{{ __('Leave blank if free') }}" />
                             <x-input-error :messages="$errors->get('monthly_price')" class="mt-2" />
                         </div>
                         <div>
-                            <x-input-label for="one_time_price" :value="__('One-time Price (:currency)', ['currency' => $platformCurrency])" />
+                            <x-input-label for="one_time_price" :value="__('One-time Price (:currency)', ['currency' => $currency])" />
                             <x-text-input wire:model="one_time_price" id="one_time_price" class="block mt-1 w-full" type="number" step="0.01" min="0" />
                             <x-input-error :messages="$errors->get('one_time_price')" class="mt-2" />
                         </div>

@@ -63,6 +63,10 @@ class Coupon extends Model
             return __('This coupon is not valid for this course.');
         }
 
+        if ($this->type === self::TYPE_FIXED && $course->currency !== \App\Support\Money::defaultCurrency()) {
+            return __('This coupon is not valid for this course.');
+        }
+
         if ($this->user_id && $this->user_id !== $user->id) {
             return __('This coupon is not valid for your account.');
         }

@@ -10,7 +10,7 @@
             <div class="grid sm:grid-cols-3 gap-4">
                 <div class="bg-white shadow-sm sm:rounded-lg p-4">
                     <div class="text-lg text-gray-800">{{ __('Available Balance') }}</div>
-                    <div class="text-2xl font-semibold text-gray-900">{{ number_format($availableBalance, 2) }}</div>
+                    <div class="text-2xl font-semibold text-gray-900">{{ \App\Support\Money::format($balances) }}</div>
                 </div>
                 <div class="bg-white shadow-sm sm:rounded-lg p-4">
                     <div class="text-lg text-gray-800">{{ __('Payout Threshold') }}</div>
@@ -18,7 +18,7 @@
                 </div>
                 <div class="bg-white shadow-sm sm:rounded-lg p-4">
                     <div class="text-lg text-gray-800">{{ __('Total Paid Out') }}</div>
-                    <div class="text-2xl font-semibold text-gray-900">{{ number_format($totalPaid, 2) }}</div>
+                    <div class="text-2xl font-semibold text-gray-900">{{ $totalPaid }}</div>
                 </div>
             </div>
 
@@ -34,7 +34,7 @@
                     </div>
                 @endif
 
-                @php $canRequestPayout = $availableBalance > 0 && $availableBalance >= $payoutThreshold; @endphp
+                @php $canRequestPayout = collect($balances)->contains(fn ($total) => $total > 0 && $total >= $payoutThreshold); @endphp
                 <div class="flex items-center justify-between">
                     <p class="text-lg text-gray-800">
                         {{ __('Request a payout once your available balance reaches the payout threshold.') }}

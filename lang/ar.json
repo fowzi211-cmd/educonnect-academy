@@ -1193,5 +1193,6 @@
     "PayPal could not be reached. Try again later.": "تعذّر الوصول إلى باي بال. حاول لاحقاً.",
     "PayPal needs its keys saved below before it can be selected.": "يجب حفظ مفاتيح باي بال أدناه قبل اختياره.",
     "PayPal is not configured yet — enter the PayPal keys below first.": "لم يُضبط باي بال بعد — أدخل المفاتيح أدناه أولاً.",
-    "The payment provider could not be reached. Please try bank transfer or try again later.": "تعذّر الوصول إلى مزود الدفع. استخدم التحويل البنكي أو حاول لاحقاً."
+    "The payment provider could not be reached. Please try bank transfer or try again later.": "تعذّر الوصول إلى مزود الدفع. استخدم التحويل البنكي أو حاول لاحقاً.",
+    "PayPal is offered only for USD courses; SDG courses are paid by bank transfer.": "يظهر باي بال في دورات الدولار فقط، أما دورات الجنيه فتُدفع بالتحويل البنكي."
 }

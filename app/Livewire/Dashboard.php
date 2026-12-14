@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Support\Money;
 use App\Models\Course;
 use App\Models\CourseCompletion;
 use App\Models\Enrolment;
@@ -60,11 +61,15 @@ class Dashboard extends Component
     {
         return [
             'active_subscriptions' => Subscription::whereIn('status', Subscription::ACCESS_GRANTING_STATUSES)->count(),
-            'mrr' => Subscription::whereIn('status', Subscription::ACCESS_GRANTING_STATUSES)->sum('monthly_price'),
-            'total_revenue' => Transaction::where('status', Transaction::STATUS_SUCCEEDED)->sum('amount'),
+            'mrr' => Money::totals(Subscription::whereIn('status', Subscription::ACCESS_GRANTING_STATUSES), 'monthly_price'),
+            'total_revenue' => Money::totals(Transaction::where('status', Transaction::STATUS_SUCCEEDED)),
             'failed_payments' => Transaction::where('status', Transaction::STATUS_FAILED)->where('created_at', '>=', now()->subDays(30))->count(),
-            'refunds_30d' => Refund::where('processed_at', '>=', now()->subDays(30))->sum('amount'),
-            'outstanding_payouts' => PayoutRequest::whereIn('status', [PayoutRequest::STATUS_REQUESTED, PayoutRequest::STATUS_APPROVED])->sum('amount'),
+            'refunds_30d' => Money::totals(
+                Refund::join('transactions', 'transactions.id', '=', 'refunds.transaction_id')->where('refunds.processed_at', '>=', now()->subDays(30)),
+                'refunds.amount',
+                'transactions.currency',
+            ),
+            'outstanding_payouts' => Money::totals(PayoutRequest::whereIn('status', [PayoutRequest::STATUS_REQUESTED, PayoutRequest::STATUS_APPROVED])),
         ];
     }
 

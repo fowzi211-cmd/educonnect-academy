@@ -58,11 +58,11 @@
                         <h3 class="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-3">{{ __('Finance') }}</h3>
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                             <x-stat-tile accent="emerald" :label="__('Active Subscriptions')" :value="number_format($financial['active_subscriptions'])" />
-                            <x-stat-tile accent="emerald" :label="__('Monthly Recurring Revenue')" :value="number_format($financial['mrr'], 2)" />
-                            <x-stat-tile accent="emerald" :label="__('Total Revenue')" :value="number_format($financial['total_revenue'], 2)" />
+                            <x-stat-tile accent="emerald" :label="__('Monthly Recurring Revenue')" :value="$financial['mrr']" />
+                            <x-stat-tile accent="emerald" :label="__('Total Revenue')" :value="$financial['total_revenue']" />
                             <x-stat-tile accent="rose" :label="__('Failed Payments (30d)')" :value="number_format($financial['failed_payments'])" />
-                            <x-stat-tile accent="rose" :label="__('Refunds (30d)')" :value="number_format($financial['refunds_30d'], 2)" />
-                            <x-stat-tile accent="emerald" :label="__('Outstanding Lecturer Payouts')" :value="number_format($financial['outstanding_payouts'], 2)" />
+                            <x-stat-tile accent="rose" :label="__('Refunds (30d)')" :value="$financial['refunds_30d']" />
+                            <x-stat-tile accent="emerald" :label="__('Outstanding Lecturer Payouts')" :value="$financial['outstanding_payouts']" />
                         </div>
                     </div>
                 @endif
