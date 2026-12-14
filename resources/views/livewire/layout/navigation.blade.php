@@ -16,6 +16,89 @@ new class extends Component
     }
 }; ?>
 
+@php
+    $user = auth()->user();
+
+    $item = fn (string $label, string $route, ?string $pattern = null) => [
+        'label' => __($label),
+        'url' => route($route),
+        'active' => request()->routeIs($pattern ?? $route),
+    ];
+
+    $education = $people = $payments = $administration = $help = [];
+
+    if ($user->hasRole('student')) {
+        $education[] = $item('My Learning', 'my-courses.index', 'my-courses.*');
+        $education[] = $item('My Assessments', 'my-assessments.index', 'my-assessments.*');
+        $education[] = $item('My Schedule', 'my-schedule.index', 'my-schedule.*');
+        $education[] = $item('My Certificates', 'my-certificates.index', 'my-certificates.*');
+        $payments[] = $item('My Subscriptions', 'my-subscriptions.index', 'my-subscriptions.*');
+    }
+    if ($user->can('manage own courses')) {
+        $education[] = $item('My Courses', 'lecturer.courses.index', 'lecturer.courses.*');
+        $payments[] = $item('My Earnings', 'lecturer.earnings');
+    }
+    if ($user->can('review courses')) {
+        $education[] = $item('Course Reviews', 'admin.courses.index', 'admin.courses.*');
+    }
+    if ($user->can('manage categories')) {
+        $education[] = $item('Categories', 'admin.categories');
+        $education[] = $item('Lecture Rooms', 'admin.lecture-rooms');
+    }
+    if ($user->lecturerProfile?->status !== \App\Models\LecturerProfile::STATUS_APPROVED) {
+        $education[] = $item($user->can('manage own courses') ? 'Teaching Profile' : 'Become a Lecturer', 'lecturer-application');
+    }
+
+    if ($user->can('manage users')) {
+        $people[] = $item('Users', 'admin.users.index');
+    }
+    if ($user->can('manage lecturer applications')) {
+        $people[] = $item('Lecturer Applications', 'admin.lecturer-applications.index', 'admin.lecturer-applications.*');
+    }
+    if ($user->can('manage enrolments')) {
+        $people[] = $item('Enrolments', 'admin.enrolments');
+    }
+
+    if ($user->can('manage finances')) {
+        $payments[] = $item('Finance', 'admin.finance.transactions', 'admin.finance.*');
+    }
+
+    if ($user->can('manage content')) {
+        $administration[] = [
+            'label' => __('Content'),
+            'url' => route('admin.pages'),
+            'active' => request()->routeIs('admin.pages') || request()->routeIs('admin.faqs'),
+        ];
+    }
+    if ($user->can('manage certificates')) {
+        $administration[] = $item('Certificates', 'admin.certificates');
+    }
+    if ($user->can('view reports')) {
+        $administration[] = $item('Reports', 'admin.reports');
+    }
+    if ($user->can('view audit logs')) {
+        $administration[] = $item('Audit Logs', 'admin.audit-logs');
+    }
+    if ($user->can('manage settings')) {
+        $administration[] = $item('Settings', 'admin.settings');
+    }
+
+    $help[] = $item('Support', 'support-tickets.index', 'support-tickets.*');
+    if ($user->can('manage support tickets')) {
+        $help[] = $item('Support Tickets', 'admin.support-tickets.index', 'admin.support-tickets.*');
+    }
+
+    $menu = [
+        ['label' => __('Dashboard'), 'color' => 'blue', 'items' => [$item('Dashboard', 'dashboard')]],
+        ['label' => __('Home'), 'color' => 'teal', 'items' => [$item('Home', 'home')]],
+        ['label' => __('Education'), 'color' => 'green', 'items' => $education],
+        ['label' => __('People'), 'color' => 'purple', 'items' => $people],
+        ['label' => __('Payments'), 'color' => 'amber', 'items' => $payments],
+        ['label' => __('Administration'), 'color' => 'red', 'items' => $administration],
+        ['label' => __('Help'), 'color' => 'pink', 'items' => $help],
+    ];
+@endphp
+
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Top row: logo, personal-details menu, hamburger (mobile only) -->
@@ -77,128 +160,11 @@ new class extends Component
             </div>
         </div>
 
-        <!-- Second row: all navigation links, always visible, wraps onto extra lines when needed -->
-        <div class="hidden sm:flex sm:flex-wrap sm:items-center gap-x-6 gap-y-1 pb-3">
-            <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
-                {{ __('Dashboard') }}
-            </x-nav-link>
-
-            <x-nav-link :href="route('home')" :active="request()->routeIs('home')" wire:navigate>
-                {{ __('Home') }}
-            </x-nav-link>
-
-            <x-nav-link :href="route('support-tickets.index')" :active="request()->routeIs('support-tickets.*')" wire:navigate>
-                {{ __('Support') }}
-            </x-nav-link>
-
-            @if (auth()->user()->hasRole('student'))
-                <x-nav-link :href="route('my-courses.index')" :active="request()->routeIs('my-courses.*')" wire:navigate>
-                    {{ __('My Learning') }}
-                </x-nav-link>
-                <x-nav-link :href="route('my-assessments.index')" :active="request()->routeIs('my-assessments.*')" wire:navigate>
-                    {{ __('My Assessments') }}
-                </x-nav-link>
-                <x-nav-link :href="route('my-schedule.index')" :active="request()->routeIs('my-schedule.*')" wire:navigate>
-                    {{ __('My Schedule') }}
-                </x-nav-link>
-                <x-nav-link :href="route('my-subscriptions.index')" :active="request()->routeIs('my-subscriptions.*')" wire:navigate>
-                    {{ __('My Subscriptions') }}
-                </x-nav-link>
-                <x-nav-link :href="route('my-certificates.index')" :active="request()->routeIs('my-certificates.*')" wire:navigate>
-                    {{ __('My Certificates') }}
-                </x-nav-link>
-            @endif
-
-            @if (auth()->user()->lecturerProfile?->status !== \App\Models\LecturerProfile::STATUS_APPROVED)
-                <x-nav-link :href="route('lecturer-application')" :active="request()->routeIs('lecturer-application')" wire:navigate>
-                    {{ auth()->user()->can('manage own courses') ? __('Teaching Profile') : __('Become a Lecturer') }}
-                </x-nav-link>
-            @endif
-
-            @can('manage own courses')
-                <x-nav-link :href="route('lecturer.courses.index')" :active="request()->routeIs('lecturer.courses.*')" wire:navigate>
-                    {{ __('My Courses') }}
-                </x-nav-link>
-                <x-nav-link :href="route('lecturer.earnings')" :active="request()->routeIs('lecturer.earnings')" wire:navigate>
-                    {{ __('My Earnings') }}
-                </x-nav-link>
-            @endcan
-
-            @can('review courses')
-                <x-nav-link :href="route('admin.courses.index')" :active="request()->routeIs('admin.courses.*')" wire:navigate>
-                    {{ __('Course Reviews') }}
-                </x-nav-link>
-            @endcan
-
-            @can('manage lecturer applications')
-                <x-nav-link :href="route('admin.lecturer-applications.index')" :active="request()->routeIs('admin.lecturer-applications.*')" wire:navigate>
-                    {{ __('Lecturer Applications') }}
-                </x-nav-link>
-            @endcan
-
-            @can('manage categories')
-                <x-nav-link :href="route('admin.categories')" :active="request()->routeIs('admin.categories')" wire:navigate>
-                    {{ __('Categories') }}
-                </x-nav-link>
-
-                <x-nav-link :href="route('admin.lecture-rooms')" :active="request()->routeIs('admin.lecture-rooms')" wire:navigate>
-                    {{ __('Lecture Rooms') }}
-                </x-nav-link>
-            @endcan
-
-            @can('manage enrolments')
-                <x-nav-link :href="route('admin.enrolments')" :active="request()->routeIs('admin.enrolments')" wire:navigate>
-                    {{ __('Enrolments') }}
-                </x-nav-link>
-            @endcan
-
-            @can('manage finances')
-                <x-nav-link :href="route('admin.finance.transactions')" :active="request()->routeIs('admin.finance.*')" wire:navigate>
-                    {{ __('Finance') }}
-                </x-nav-link>
-            @endcan
-
-            @can('manage certificates')
-                <x-nav-link :href="route('admin.certificates')" :active="request()->routeIs('admin.certificates')" wire:navigate>
-                    {{ __('Certificates') }}
-                </x-nav-link>
-            @endcan
-
-            @can('manage support tickets')
-                <x-nav-link :href="route('admin.support-tickets.index')" :active="request()->routeIs('admin.support-tickets.*')" wire:navigate>
-                    {{ __('Support Tickets') }}
-                </x-nav-link>
-            @endcan
-
-            @can('view reports')
-                <x-nav-link :href="route('admin.reports')" :active="request()->routeIs('admin.reports')" wire:navigate>
-                    {{ __('Reports') }}
-                </x-nav-link>
-            @endcan
-
-            @can('manage content')
-                <x-nav-link :href="route('admin.pages')" :active="request()->routeIs('admin.pages') || request()->routeIs('admin.faqs')" wire:navigate>
-                    {{ __('Content') }}
-                </x-nav-link>
-            @endcan
-
-            @can('view audit logs')
-                <x-nav-link :href="route('admin.audit-logs')" :active="request()->routeIs('admin.audit-logs')" wire:navigate>
-                    {{ __('Audit Logs') }}
-                </x-nav-link>
-            @endcan
-
-            @can('manage users')
-                <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.index')" wire:navigate>
-                    {{ __('Users') }}
-                </x-nav-link>
-            @endcan
-
-            @can('manage settings')
-                <x-nav-link :href="route('admin.settings')" :active="request()->routeIs('admin.settings')" wire:navigate>
-                    {{ __('Settings') }}
-                </x-nav-link>
-            @endcan
+        <!-- Second row: grouped navigation; each group opens its own submenu -->
+        <div class="hidden sm:flex sm:flex-wrap sm:items-center gap-3 pb-3">
+            @foreach ($menu as $group)
+                <x-menu-group :label="$group['label']" :color="$group['color']" :items="$group['items']" />
+            @endforeach
         </div>
     </div>
 
@@ -208,133 +174,10 @@ new class extends Component
             <livewire:global-search key="mobile-search" />
         </div>
 
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-
-            <x-responsive-nav-link :href="route('home')" :active="request()->routeIs('home')" wire:navigate>
-                {{ __('Home') }}
-            </x-responsive-nav-link>
-
-            <x-responsive-nav-link :href="route('support-tickets.index')" :active="request()->routeIs('support-tickets.*')" wire:navigate>
-                {{ __('Support') }}
-            </x-responsive-nav-link>
-
-            @if (auth()->user()->hasRole('student'))
-                <x-responsive-nav-link :href="route('my-courses.index')" :active="request()->routeIs('my-courses.*')" wire:navigate>
-                    {{ __('My Learning') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('my-assessments.index')" :active="request()->routeIs('my-assessments.*')" wire:navigate>
-                    {{ __('My Assessments') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('my-schedule.index')" :active="request()->routeIs('my-schedule.*')" wire:navigate>
-                    {{ __('My Schedule') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('my-subscriptions.index')" :active="request()->routeIs('my-subscriptions.*')" wire:navigate>
-                    {{ __('My Subscriptions') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('my-certificates.index')" :active="request()->routeIs('my-certificates.*')" wire:navigate>
-                    {{ __('My Certificates') }}
-                </x-responsive-nav-link>
-            @endif
-
-            @if (auth()->user()->lecturerProfile?->status !== \App\Models\LecturerProfile::STATUS_APPROVED)
-                <x-responsive-nav-link :href="route('lecturer-application')" :active="request()->routeIs('lecturer-application')" wire:navigate>
-                    {{ auth()->user()->can('manage own courses') ? __('Teaching Profile') : __('Become a Lecturer') }}
-                </x-responsive-nav-link>
-            @endif
-
-            @can('manage own courses')
-                <x-responsive-nav-link :href="route('lecturer.courses.index')" :active="request()->routeIs('lecturer.courses.*')" wire:navigate>
-                    {{ __('My Courses') }}
-                </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('lecturer.earnings')" :active="request()->routeIs('lecturer.earnings')" wire:navigate>
-                    {{ __('My Earnings') }}
-                </x-responsive-nav-link>
-            @endcan
-
-            @canany(['review courses', 'manage lecturer applications', 'manage categories', 'manage enrolments', 'manage finances', 'manage certificates', 'manage support tickets', 'view reports', 'manage content', 'view audit logs', 'manage settings'])
-                <div class="px-3 pt-3 pb-1 text-xs font-semibold text-gray-600 uppercase tracking-wide border-t border-gray-200 mt-2">
-                    {{ __('Admin') }}
-                </div>
-            @endcanany
-
-            @can('review courses')
-                <x-responsive-nav-link :href="route('admin.courses.index')" :active="request()->routeIs('admin.courses.*')" wire:navigate>
-                    {{ __('Course Reviews') }}
-                </x-responsive-nav-link>
-            @endcan
-
-            @can('manage lecturer applications')
-                <x-responsive-nav-link :href="route('admin.lecturer-applications.index')" :active="request()->routeIs('admin.lecturer-applications.*')" wire:navigate>
-                    {{ __('Lecturer Applications') }}
-                </x-responsive-nav-link>
-            @endcan
-
-            @can('manage categories')
-                <x-responsive-nav-link :href="route('admin.categories')" :active="request()->routeIs('admin.categories')" wire:navigate>
-                    {{ __('Categories') }}
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link :href="route('admin.lecture-rooms')" :active="request()->routeIs('admin.lecture-rooms')" wire:navigate>
-                    {{ __('Lecture Rooms') }}
-                </x-responsive-nav-link>
-            @endcan
-
-            @can('manage enrolments')
-                <x-responsive-nav-link :href="route('admin.enrolments')" :active="request()->routeIs('admin.enrolments')" wire:navigate>
-                    {{ __('Enrolments') }}
-                </x-responsive-nav-link>
-            @endcan
-
-            @can('manage finances')
-                <x-responsive-nav-link :href="route('admin.finance.transactions')" :active="request()->routeIs('admin.finance.*')" wire:navigate>
-                    {{ __('Finance') }}
-                </x-responsive-nav-link>
-            @endcan
-
-            @can('manage certificates')
-                <x-responsive-nav-link :href="route('admin.certificates')" :active="request()->routeIs('admin.certificates')" wire:navigate>
-                    {{ __('Certificates') }}
-                </x-responsive-nav-link>
-            @endcan
-
-            @can('manage support tickets')
-                <x-responsive-nav-link :href="route('admin.support-tickets.index')" :active="request()->routeIs('admin.support-tickets.*')" wire:navigate>
-                    {{ __('Support Tickets') }}
-                </x-responsive-nav-link>
-            @endcan
-
-            @can('view reports')
-                <x-responsive-nav-link :href="route('admin.reports')" :active="request()->routeIs('admin.reports')" wire:navigate>
-                    {{ __('Reports') }}
-                </x-responsive-nav-link>
-            @endcan
-
-            @can('manage content')
-                <x-responsive-nav-link :href="route('admin.pages')" :active="request()->routeIs('admin.pages') || request()->routeIs('admin.faqs')" wire:navigate>
-                    {{ __('Content') }}
-                </x-responsive-nav-link>
-            @endcan
-
-            @can('view audit logs')
-                <x-responsive-nav-link :href="route('admin.audit-logs')" :active="request()->routeIs('admin.audit-logs')" wire:navigate>
-                    {{ __('Audit Logs') }}
-                </x-responsive-nav-link>
-            @endcan
-
-            @can('manage users')
-                <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.index')" wire:navigate>
-                    {{ __('Users') }}
-                </x-responsive-nav-link>
-            @endcan
-
-            @can('manage settings')
-                <x-responsive-nav-link :href="route('admin.settings')" :active="request()->routeIs('admin.settings')" wire:navigate>
-                    {{ __('Settings') }}
-                </x-responsive-nav-link>
-            @endcan
+        <div class="px-3 pt-3 pb-3 space-y-2">
+            @foreach ($menu as $group)
+                <x-menu-group :label="$group['label']" :color="$group['color']" :items="$group['items']" :stacked="true" />
+            @endforeach
         </div>
 
         <!-- Responsive Settings Options -->

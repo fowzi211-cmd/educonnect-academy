@@ -29,15 +29,29 @@
                             <span class="hidden sm:inline">{{ $platformName }}</span>
                         </a>
 
-                        <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-gray-600">
-                            <a href="{{ route('home') }}" wire:navigate @class(['px-3 py-2 rounded-md hover:text-gray-900 hover:bg-gray-50 transition', 'text-brand-primary font-semibold' => request()->routeIs('home')])>{{ __('Home') }}</a>
-                            <a href="{{ route('courses.index') }}" wire:navigate @class(['px-3 py-2 rounded-md hover:text-gray-900 hover:bg-gray-50 transition', 'text-brand-primary font-semibold' => request()->routeIs('courses.*')])>{{ __('Courses') }}</a>
-                            <a href="{{ route('lecturers.index') }}" wire:navigate @class(['px-3 py-2 rounded-md hover:text-gray-900 hover:bg-gray-50 transition', 'text-brand-primary font-semibold' => request()->routeIs('lecturers.*')])>{{ __('Lecturers') }}</a>
-                            <a href="{{ route('about') }}" wire:navigate @class(['px-3 py-2 rounded-md hover:text-gray-900 hover:bg-gray-50 transition', 'text-brand-primary font-semibold' => request()->routeIs('about')])>{{ __('About') }}</a>
-                            <a href="{{ route('how-it-works') }}" wire:navigate @class(['px-3 py-2 rounded-md hover:text-gray-900 hover:bg-gray-50 transition', 'text-brand-primary font-semibold' => request()->routeIs('how-it-works')])>{{ __('How It Works') }}</a>
-                            <a href="{{ route('assessments') }}" wire:navigate @class(['px-3 py-2 rounded-md hover:text-gray-900 hover:bg-gray-50 transition', 'text-brand-primary font-semibold' => request()->routeIs('assessments')])>{{ __('Assessments') }}</a>
-                            <a href="{{ route('faq') }}" wire:navigate @class(['px-3 py-2 rounded-md hover:text-gray-900 hover:bg-gray-50 transition', 'text-brand-primary font-semibold' => request()->routeIs('faq')])>{{ __('FAQ') }}</a>
-                            <a href="{{ route('contact') }}" wire:navigate @class(['px-3 py-2 rounded-md hover:text-gray-900 hover:bg-gray-50 transition', 'text-brand-primary font-semibold' => request()->routeIs('contact')])>{{ __('Contact') }}</a>
+                        @php
+                            $link = fn (string $label, string $route, ?string $pattern = null) => [
+                                'label' => __($label),
+                                'url' => route($route),
+                                'active' => request()->routeIs($pattern ?? $route),
+                            ];
+                            $publicMenu = [
+                                ['label' => __('Home'), 'color' => 'blue', 'items' => [$link('Home', 'home')]],
+                                ['label' => __('Courses'), 'color' => 'green', 'items' => [$link('Courses', 'courses.index', 'courses.*')]],
+                                ['label' => __('Lecturers'), 'color' => 'purple', 'items' => [$link('Lecturers', 'lecturers.index', 'lecturers.*')]],
+                                ['label' => __('About the Center'), 'color' => 'amber', 'items' => [
+                                    $link('About', 'about'),
+                                    $link('How It Works', 'how-it-works'),
+                                    $link('Assessments', 'assessments'),
+                                    $link('FAQ', 'faq'),
+                                    $link('Contact', 'contact'),
+                                ]],
+                            ];
+                        @endphp
+                        <nav class="hidden md:flex items-center gap-2">
+                            @foreach ($publicMenu as $group)
+                                <x-menu-group :label="$group['label']" :color="$group['color']" :items="$group['items']" />
+                            @endforeach
                         </nav>
 
                         <div class="flex items-center gap-3">
@@ -66,15 +80,10 @@
                         <livewire:global-search key="public-mobile-search" />
                     </div>
 
-                    <nav class="md:hidden flex items-center gap-3 overflow-x-auto text-sm font-medium text-gray-600 pb-3 -mt-1">
-                        <a href="{{ route('home') }}" wire:navigate class="whitespace-nowrap {{ request()->routeIs('home') ? 'text-brand-primary font-semibold' : '' }}">{{ __('Home') }}</a>
-                        <a href="{{ route('courses.index') }}" wire:navigate class="whitespace-nowrap {{ request()->routeIs('courses.*') ? 'text-brand-primary font-semibold' : '' }}">{{ __('Courses') }}</a>
-                        <a href="{{ route('lecturers.index') }}" wire:navigate class="whitespace-nowrap {{ request()->routeIs('lecturers.*') ? 'text-brand-primary font-semibold' : '' }}">{{ __('Lecturers') }}</a>
-                        <a href="{{ route('about') }}" wire:navigate class="whitespace-nowrap {{ request()->routeIs('about') ? 'text-brand-primary font-semibold' : '' }}">{{ __('About') }}</a>
-                        <a href="{{ route('how-it-works') }}" wire:navigate class="whitespace-nowrap {{ request()->routeIs('how-it-works') ? 'text-brand-primary font-semibold' : '' }}">{{ __('How It Works') }}</a>
-                        <a href="{{ route('assessments') }}" wire:navigate class="whitespace-nowrap {{ request()->routeIs('assessments') ? 'text-brand-primary font-semibold' : '' }}">{{ __('Assessments') }}</a>
-                        <a href="{{ route('faq') }}" wire:navigate class="whitespace-nowrap {{ request()->routeIs('faq') ? 'text-brand-primary font-semibold' : '' }}">{{ __('FAQ') }}</a>
-                        <a href="{{ route('contact') }}" wire:navigate class="whitespace-nowrap {{ request()->routeIs('contact') ? 'text-brand-primary font-semibold' : '' }}">{{ __('Contact') }}</a>
+                    <nav class="md:hidden flex flex-wrap items-center gap-2 pb-3">
+                        @foreach ($publicMenu as $group)
+                            <x-menu-group :label="$group['label']" :color="$group['color']" :items="$group['items']" />
+                        @endforeach
                     </nav>
                 </div>
             </header>

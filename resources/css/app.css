@@ -287,3 +287,68 @@ html[dir="rtl"] .uppercase { text-transform: none; }
 .btn-brand:active {
     filter: brightness(0.95);
 }
+
+/* Top menu: one framed, colored button per group, with a submenu. */
+.menu-blue { --tint: #dbeafe; --strong: #1d4ed8; }
+.menu-teal { --tint: #ccfbf1; --strong: #0f766e; }
+.menu-green { --tint: #dcfce7; --strong: #047857; }
+.menu-purple { --tint: #ede9fe; --strong: #6d28d9; }
+.menu-amber { --tint: #fef3c7; --strong: #b45309; }
+.menu-red { --tint: #fee2e2; --strong: #b91c1c; }
+.menu-pink { --tint: #fce7f3; --strong: #be185d; }
+
+html .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    padding: 0.3rem 0.9rem;
+    border: 2px solid var(--line);
+    border-radius: 0.6rem;
+    box-shadow: 0 3px 0 var(--line);
+    background-color: var(--tint);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 1rem;
+}
+html .menu-btn:hover,
+html .menu-item:hover {
+    filter: brightness(0.94);
+}
+html .menu-panel {
+    padding: 0.35rem;
+    background-color: #fff;
+    border: 2px solid var(--line);
+    border-radius: 0.6rem;
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.2);
+}
+html .menu-item {
+    display: block;
+    margin: 0.25rem 0;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.45rem;
+    background-color: var(--tint);
+    color: var(--ink);
+    text-align: start;
+}
+html .menu-btn.menu-active,
+html .menu-item.menu-active {
+    background-color: var(--strong);
+    color: #fff;
+}
+
+/* Language and account buttons: keep them light next to the menu. */
+html nav button.bg-white.border,
+html header button.bg-white.border {
+    padding: 0.3rem 0.65rem;
+    box-shadow: 0 2px 0 var(--line);
+}
+/* Phones: wide tables scroll inside themselves instead of widening the page. */
+@media (max-width: 640px) {
+    html table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
