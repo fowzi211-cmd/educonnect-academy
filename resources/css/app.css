@@ -389,3 +389,28 @@ html header button.bg-white.border {
         padding: 0.2rem 0.65rem;
     }
 }
+
+/* "Choose file" on every upload field: draw it as a real button. */
+html input[type="file"]::file-selector-button {
+    cursor: pointer;
+    margin-inline-end: 0.75rem;
+    padding: 0.5rem 1.1rem;
+    border: 2px solid var(--line);
+    border-radius: 0.6rem;
+    box-shadow: 0 3px 0 var(--line);
+    background-color: #fde68a;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+}
+html input[type="file"]::file-selector-button:hover {
+    filter: brightness(0.95);
+}
+html input[type="file"]::file-selector-button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--line);
+}
+/* Room for the button's shadow. */
+html input[type="file"] {
+    padding-bottom: 4px;
+}
