@@ -8,6 +8,7 @@ use App\Models\Enrolment;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -18,6 +19,14 @@ class Enrolments extends Component
 
     public string $studentEmail = '';
     public ?int $courseId = null;
+
+    #[Url(except: '')]
+    public string $courseFilter = '';
+
+    public function updatingCourseFilter(): void
+    {
+        $this->resetPage();
+    }
 
     public ?int $cancellingId = null;
     public string $cancelReason = '';
@@ -75,8 +84,12 @@ class Enrolments extends Component
     public function render()
     {
         return view('livewire.admin.enrolments', [
-            'enrolments' => Enrolment::with('user', 'course')->latest('enrolled_at')->paginate(15),
+            'enrolments' => Enrolment::with('user', 'course')
+                ->when($this->courseFilter !== '', fn ($query) => $query->where('course_id', (int) $this->courseFilter))
+                ->latest('enrolled_at')
+                ->paginate(15),
             'courses' => Course::published()->orderBy('title')->get(),
+            'allCourses' => Course::whereHas('enrolments')->orderBy('title')->get(),
         ]);
     }
 }

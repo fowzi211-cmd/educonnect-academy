@@ -27,6 +27,20 @@
                 </form>
             </div>
 
+            <div class="flex flex-wrap items-center gap-3">
+                <x-input-label for="courseFilter" :value="__('Show course')" />
+                <select wire:model.live="courseFilter" id="courseFilter" class="rounded-md shadow-sm flex-1 min-w-[200px]">
+                    <option value="">{{ __('All courses') }}</option>
+                    @foreach ($allCourses as $option)
+                        <option value="{{ $option->id }}">{{ $option->title }}</option>
+                    @endforeach
+                </select>
+                @php $selected = $courseFilter !== '' ? $allCourses->firstWhere('id', (int) $courseFilter) : null; @endphp
+                @if ($selected && auth()->user()->can('manage own courses'))
+                    <a href="{{ route('lecturer.courses.students', $selected) }}" wire:navigate class="underline text-lg">{{ __('Open student list and messaging') }}</a>
+                @endif
+            </div>
+
             <div class="bg-white shadow-sm sm:rounded-lg overflow-hidden">
                 <table class="min-w-full divide-y divide-gray-200 text-lg">
                     <thead class="bg-gray-50">

@@ -61,6 +61,7 @@ use App\Livewire\Lecturer\LiveClasses as LecturerLiveClasses;
 use App\Livewire\Lecturer\MyCourses;
 use App\Livewire\Lecturer\QuizAttempts as LecturerQuizAttempts;
 use App\Livewire\Lecturer\QuizQuestions;
+use App\Livewire\Lecturer\Students as LecturerStudents;
 use App\Livewire\Lecturer\Quizzes as LecturerQuizzes;
 use App\Livewire\LecturerApplicationForm;
 use App\Livewire\LecturerDirectory;
@@ -160,6 +161,7 @@ Route::middleware(['auth', 'verified', 'permission:manage own courses'])
         Route::get('assignments/{assignment}/submissions', LecturerAssignmentSubmissions::class)->name('assignments.submissions');
         Route::get('courses/{course}/completion-criteria', CompletionCriteria::class)->name('courses.completion-criteria');
         Route::get('courses/{course}/announcements', LecturerAnnouncements::class)->name('courses.announcements');
+        Route::get('courses/{course}/students', LecturerStudents::class)->name('courses.students');
         Route::get('earnings', LecturerEarnings::class)->name('earnings');
     });
 
