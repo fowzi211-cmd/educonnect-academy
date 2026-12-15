@@ -12,6 +12,20 @@
 
     <div class="py-12">
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <div class="flex flex-wrap justify-end gap-3">
+                <x-secondary-button wire:click="toggleBulkAdd">
+                    &#128229; {{ $showBulkAdd ? __('Close bulk add') : __('Bulk Add Questions') }}
+                </x-secondary-button>
+                @unless ($showForm)
+                    <x-primary-button wire:click="newForm">{{ __('New Question') }}</x-primary-button>
+                @endunless
+            </div>
+
+            @if ($bulkAddCreated > 0)
+                <div class="rounded-md bg-green-50 px-4 py-3 text-lg text-green-700">
+                    {{ __('Questions created: :count', ['count' => $bulkAddCreated]) }}
+                </div>
+            @endif
             @if ($showForm)
                 <div class="bg-white shadow-sm sm:rounded-lg p-6">
                     <h3 class="font-medium text-gray-900 mb-4">{{ $editingId ? __('Edit Question') : __('New Question') }}</h3>
@@ -125,86 +139,61 @@
                     </form>
                 </div>
             @elseif ($showBulkAdd)
-                <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                    <div class="flex items-center justify-between gap-4 mb-3">
-                        <h3 class="font-medium text-gray-900">{{ __('Bulk Add Questions') }}</h3>
-                        <button type="button" wire:click="toggleBulkAdd" class="text-lg text-indigo-600 hover:text-indigo-800 underline whitespace-nowrap">
-                            {{ __('Add one at a time instead') }}
-                        </button>
-                    </div>
-
-                    <p class="text-lg text-gray-800 mb-1">
-                        {{ __('One question per line: type | points | prompt | ...answers. Supported types: mcq_single, mcq_multi, true_false, short_answer — other types still need the full form. Prefix a correct MCQ option with *. Examples:') }}
-                    </p>
-                    <div class="text-sm text-gray-600 font-mono space-y-0.5 mb-3">
-                        <div>mcq_single | 1 | {{ __('Capital of Sudan?') }} | Cairo | *Khartoum | Nairobi</div>
-                        <div>mcq_multi | 2 | {{ __('Which are primes?') }} | *2 | *3 | 4 | *5</div>
-                        <div>true_false | 1 | {{ __('The Nile flows through Sudan.') }} | true</div>
-                        <div>short_answer | 1 | H2O? | water</div>
-                    </div>
-
-                    <textarea wire:model="bulkAddText" rows="8"
-                        class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block w-full font-mono text-lg"></textarea>
-                    <x-input-error :messages="$errors->get('bulkAddText')" class="mt-1" />
-
-                    <div class="mt-3">
-                        <x-primary-button wire:click="runBulkAdd" wire:loading.attr="disabled" wire:target="runBulkAdd">
-                            {{ __('Import') }}
-                        </x-primary-button>
-                    </div>
-
-                    <div class="border-t pt-4 mt-6">
-                        <div class="flex items-center justify-between gap-4 mb-1">
-                            <h4 class="font-medium text-gray-900">{{ __('Or Upload a Spreadsheet') }}</h4>
-                            <a href="{{ asset('templates/bulk-questions-example.xlsx') }}" download class="text-lg text-indigo-600 hover:text-indigo-800 underline whitespace-nowrap">
-                                &#128190; {{ __('Download example spreadsheet') }}
-                            </a>
+                <div class="bg-white shadow-sm sm:rounded-lg p-6 space-y-5">
+                    <div>
+                        <h3 class="font-medium text-gray-900">{{ __('1. Download a template') }}</h3>
+                        <p class="text-sm text-gray-600 mb-3">{{ __('Each question type has its own Excel template with the right columns and an example.') }}</p>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach (\App\Services\Assessments\QuestionSheets::labels() as $code => $label)
+                                <x-secondary-button wire:click="downloadTemplate('{{ $code }}')">&#11015; {{ $label }}</x-secondary-button>
+                            @endforeach
+                            <x-primary-button type="button" wire:click="downloadTemplate">&#11015; {{ __('All types in one file') }}</x-primary-button>
                         </div>
-                        <p class="text-lg text-gray-800 mb-2">
-                            {{ __('Same columns as above, one per spreadsheet column instead of separated by "|": Type, Points, Prompt, then the answer columns. An optional header row is fine — the first column just needs to say "type".') }}
-                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-medium text-gray-900">{{ __('2. Fill it in') }}</h3>
+                        <p class="text-sm text-gray-600">{{ __('One question per row. Do not rename the sheets or move columns. The Instructions sheet shows how.') }}</p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-medium text-gray-900 mb-2">{{ __('3. Upload the filled file') }}</h3>
                         <input type="file" wire:model="bulkAddFile" accept=".xlsx,.xls,.csv"
                             class="block w-full text-lg text-gray-800 file:me-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-indigo-50 file:text-indigo-700">
+                        <p wire:loading wire:target="bulkAddFile" class="mt-1 text-sm text-gray-600">{{ __('Uploading…') }}</p>
                         <x-input-error :messages="$errors->get('bulkAddFile')" class="mt-1" />
-
                         <div class="mt-3">
-                            <x-secondary-button wire:click="importBulkFile" wire:loading.attr="disabled" wire:target="importBulkFile">
+                            <x-primary-button type="button" wire:click="importBulkFile" wire:loading.attr="disabled" wire:target="importBulkFile, bulkAddFile">
                                 {{ __('Import File') }}
-                            </x-secondary-button>
+                            </x-primary-button>
                         </div>
                     </div>
 
-                    @if ($bulkAddCreated > 0)
-                        <div class="mt-4 rounded-md bg-green-50 px-4 py-3 text-lg text-green-700">
-                            {{ __('Questions created: :count', ['count' => $bulkAddCreated]) }}
+                    <details class="border-t pt-4">
+                        <summary class="cursor-pointer text-lg text-gray-900">{{ __('Or paste text (advanced)') }}</summary>
+                        <p class="mt-2 text-sm text-gray-600">{{ __('One question per line: type | points | prompt | ...answers. Supported types: mcq_single, mcq_multi, true_false, short_answer — other types still need the full form. Prefix a correct MCQ option with *. Examples:') }}</p>
+                        <div class="text-sm text-gray-600 font-mono my-2" dir="ltr">
+                            <div>mcq_single | 1 | {{ __('Capital of Sudan?') }} | Cairo | *Khartoum | Nairobi</div>
+                            <div>true_false | 1 | {{ __('The Nile flows through Sudan.') }} | true</div>
                         </div>
-                    @endif
+                        <textarea wire:model="bulkAddText" rows="6" class="rounded-md shadow-sm block w-full font-mono text-lg"></textarea>
+                        <x-input-error :messages="$errors->get('bulkAddText')" class="mt-1" />
+                        <div class="mt-3">
+                            <x-secondary-button wire:click="runBulkAdd" wire:loading.attr="disabled" wire:target="runBulkAdd">{{ __('Import') }}</x-secondary-button>
+                        </div>
+                    </details>
 
                     @if (count($bulkAddFailures))
-                        <div class="mt-4">
-                            <p class="text-lg font-medium text-red-700 mb-2">
-                                {{ __('Rows skipped: :count', ['count' => count($bulkAddFailures)]) }}
-                            </p>
-                            <ul class="space-y-1 text-lg">
-                                @foreach ($bulkAddFailures as $failure)
-                                    <li class="rounded-md bg-red-50 px-3 py-2 text-red-700">
-                                        <span class="font-mono text-sm">{{ $failure['line'] }}</span>
-                                        — {{ $failure['error'] }}
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
+                        <ul class="space-y-1 text-lg">
+                            @foreach ($bulkAddFailures as $failure)
+                                <li class="rounded-md bg-red-50 px-3 py-2 text-red-700">
+                                    <span class="font-semibold">{{ $failure['line'] }}</span> — {{ $failure['error'] }}
+                                </li>
+                            @endforeach
+                        </ul>
                     @endif
                 </div>
-            @else
-                <div class="flex justify-end gap-3">
-                    <button type="button" wire:click="toggleBulkAdd" class="text-lg text-indigo-600 hover:text-indigo-800 underline">
-                        {{ __('Bulk Add') }}
-                    </button>
-                    <x-primary-button wire:click="newForm">{{ __('New Question') }}</x-primary-button>
-                </div>
             @endif
-
             <div class="bg-white shadow-sm sm:rounded-lg divide-y divide-gray-100">
                 @forelse ($questions as $index => $question)
                     <div class="p-4" wire:key="question-{{ $question->id }}">

@@ -5,12 +5,15 @@ namespace App\Livewire\Lecturer;
 use App\Models\AuditLog;
 use App\Models\Quiz;
 use App\Models\QuizQuestion;
+use App\Services\Assessments\QuestionSheets;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 #[Layout('layouts.app')]
@@ -75,6 +78,7 @@ class QuizQuestions extends Component
     {
         $this->resetFormFields();
         $this->showForm = true;
+        $this->showBulkAdd = false;
     }
 
     protected function resetFormFields(): void
@@ -165,7 +169,65 @@ class QuizQuestions extends Component
     public function toggleBulkAdd(): void
     {
         $this->showBulkAdd = ! $this->showBulkAdd;
+        $this->showForm = false;
         $this->reset(['bulkAddText', 'bulkAddFailures', 'bulkAddCreated', 'bulkAddFile']);
+    }
+
+    /** An empty Excel template for one question type, or for all of them. */
+    public function downloadTemplate(?string $type = null): StreamedResponse
+    {
+        $type = in_array($type, QuizQuestion::TYPES, true) ? $type : null;
+        $book = app(QuestionSheets::class)->template($type);
+
+        return response()->streamDownload(
+            fn () => (new Xlsx($book))->save('php://output'),
+            'questions-'.($type ?? 'all-types').'.xlsx',
+        );
+    }
+
+    /**
+     * Save the questions of a filled template. All or nothing: with a mistake in
+     * any row nothing is added, so the corrected file can simply be re-uploaded.
+     */
+    protected function importTemplate(array $parsed): void
+    {
+        ['questions' => $questions, 'errors' => $errors] = $parsed;
+
+        if ($questions === [] && $errors === []) {
+            $this->addError('bulkAddFile', __('The file has no data rows.'));
+
+            return;
+        }
+
+        if (count($questions) + count($errors) > QuestionSheets::MAX_ROWS) {
+            $this->addError('bulkAddFile', __('Import up to :max rows at a time — split larger files into batches.', ['max' => QuestionSheets::MAX_ROWS]));
+
+            return;
+        }
+
+        if ($errors !== []) {
+            $this->bulkAddFailures = $errors;
+            $this->addError('bulkAddFile', __('Nothing was added. Correct the rows listed below and upload the file again.'));
+
+            return;
+        }
+
+        DB::transaction(function () use ($questions) {
+            $position = (int) ($this->quiz->questions()->max('position') ?? 0);
+
+            foreach ($questions as $row) {
+                $question = $this->quiz->questions()->create($row['data'] + ['quiz_id' => $this->quiz->id, 'position' => ++$position]);
+
+                foreach ($row['options'] as $i => $option) {
+                    $question->options()->create($option + ['position' => $i]);
+                }
+
+                AuditLog::record('quiz_question.created', subject: $question);
+            }
+        });
+
+        $this->bulkAddCreated = count($questions);
+        $this->bulkAddFile = null;
     }
 
     /**
@@ -227,6 +289,12 @@ class QuizQuestions extends Component
             $spreadsheet = IOFactory::load($this->bulkAddFile->getRealPath());
         } catch (Throwable) {
             $this->addError('bulkAddFile', __('Could not read this file. Make sure it is a valid Excel (.xlsx), .xls, or .csv file.'));
+
+            return;
+        }
+
+        if ($parsed = app(QuestionSheets::class)->parse($spreadsheet)) {
+            $this->importTemplate($parsed);
 
             return;
         }
