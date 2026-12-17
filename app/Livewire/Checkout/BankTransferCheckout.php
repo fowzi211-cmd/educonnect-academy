@@ -100,7 +100,7 @@ class BankTransferCheckout extends Component
     public function render()
     {
         return view('livewire.checkout.bank-transfer-checkout', [
-            'bankAccounts' => BankAccount::active()->get(),
+            'bankAccounts' => BankAccount::withoutGlobalScopes()->active()->where('center_id', $this->subscription->course->center_id)->get(),
         ]);
     }
 }

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.guest')] class extends Component
@@ -21,6 +22,9 @@ new #[Layout('layouts.guest')] class extends Component
     public string $password = '';
     public string $password_confirmation = '';
     public bool $terms_accepted = false;
+
+    #[Url(as: 'code')]
+    public string $center_code = '';
 
     /**
      * Handle an incoming registration request.
@@ -35,9 +39,23 @@ new #[Layout('layouts.guest')] class extends Component
             'preferred_language' => ['required', 'string', 'in:'.implode(',', array_keys(config('platform.locales')))],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
             'terms_accepted' => ['accepted'],
+            'center_code' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $user = DB::transaction(function () use ($validated) {
+        // A student who has a center's code joins that center; everyone else joins the main center.
+        $center = null;
+
+        if (trim($validated['center_code'] ?? '') !== '') {
+            $center = \App\Models\Center::findByCodeThrottled($validated['center_code'], 'center_code');
+
+            if (! $center) {
+                $this->addError('center_code', __('This center code is not valid.'));
+
+                return;
+            }
+        }
+
+        $user = DB::transaction(function () use ($validated, $center) {
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -45,6 +63,7 @@ new #[Layout('layouts.guest')] class extends Component
             ]);
 
             $user->assignRole('student');
+            $user->centers()->attach($center?->id ?? \App\Models\Center::MOTHER_ID, ['joined_via' => $center ? 'code' : 'self']);
 
             $user->profile()->create([
                 'mobile_number' => $validated['mobile_number'],
@@ -85,6 +104,14 @@ new #[Layout('layouts.guest')] class extends Component
             <x-input-label for="email" :value="__('Email')" />
             <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autocomplete="username" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        </div>
+
+        <!-- Center code -->
+        <div class="mt-4">
+            <x-input-label for="center_code" :value="__('Center code (optional)')" />
+            <x-text-input wire:model="center_code" id="center_code" class="block mt-1 w-full uppercase" dir="ltr" type="text" name="center_code" maxlength="20" autocomplete="off" />
+            <p class="mt-1 text-sm text-gray-700">{{ __('If a training center gave you a code, enter it to join that center.') }}</p>
+            <x-input-error :messages="$errors->get('center_code')" class="mt-2" />
         </div>
 
         <!-- Mobile Number -->

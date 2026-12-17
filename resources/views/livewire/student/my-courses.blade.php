@@ -3,6 +3,7 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             {{ __('My Courses') }}
         </h2>
+        <a href="{{ route('join-center') }}" wire:navigate class="mt-2 inline-block underline">{{ __('Join a center with its code') }}</a>
     </x-slot>
 
     <div class="py-12">
@@ -17,6 +18,9 @@
                         @endif
                         <div class="p-4">
                             <div class="text-sm text-gray-800">{{ $course->category?->name }}</div>
+                            @if ($course->center && ! $course->center->is_mother)
+                                <div class="mt-1 inline-block rounded border border-gray-900 px-2 text-sm">{{ $course->center->name }}</div>
+                            @endif
                             <h3 class="mt-1 font-semibold text-gray-900">{{ $course->title }}</h3>
                             <p class="mt-1 text-lg text-gray-800">{{ $course->lecturers->first()?->name }}</p>
 

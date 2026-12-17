@@ -79,6 +79,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->hasMany(Enrolment::class);
     }
 
+    public function centers(): BelongsToMany
+    {
+        return $this->belongsToMany(Center::class)->withPivot(['is_admin', 'is_lecturer', 'joined_via'])->withTimestamps();
+    }
+
     public function enrolledCourses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class, 'enrolments')

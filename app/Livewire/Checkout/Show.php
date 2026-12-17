@@ -3,6 +3,7 @@
 namespace App\Livewire\Checkout;
 
 use App\Models\BankAccount;
+use App\Models\Center;
 use App\Models\Coupon;
 use App\Models\Course;
 use App\Services\Payments\PaymentGatewayManager;
@@ -37,9 +38,10 @@ class Show extends Component
     {
         abort_unless($course->status === Course::STATUS_PUBLISHED, 404);
         abort_if($course->monthly_price === null, 404);
+        abort_unless(Center::whereKey($course->center_id)->where('is_active', true)->exists(), 404);
 
         $this->course = $course;
-        $this->bankTransferAvailable = BankAccount::active()->exists();
+        $this->bankTransferAvailable = BankAccount::withoutGlobalScopes()->active()->where('center_id', $course->center_id)->exists();
 
         // The sandbox "test" gateway lets anyone simulate a successful payment,
         // so it must never be offered as a real checkout option outside local

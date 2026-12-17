@@ -33,6 +33,8 @@ class LecturerApplicationReview extends Component
         ]);
 
         $this->lecturerProfile->user->assignRole('lecturer');
+        $this->lecturerProfile->user->centers()->syncWithoutDetaching([\App\Models\Center::MOTHER_ID => ['is_lecturer' => true, 'joined_via' => 'admin']]);
+        \App\Models\Center::mother()->members()->updateExistingPivot($this->lecturerProfile->user_id, ['is_lecturer' => true]);
 
         AuditLog::record(
             'lecturer_application.approved',

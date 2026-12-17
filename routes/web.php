@@ -18,6 +18,8 @@ use App\Http\Controllers\Webhooks\PayPalWebhookController;
 use App\Http\Controllers\Webhooks\StripeWebhookController;
 use App\Livewire\Admin\AuditLogs as AdminAuditLogs;
 use App\Livewire\Admin\Categories as AdminCategories;
+use App\Livewire\Admin\Centers as AdminCenters;
+use App\Livewire\Center\Members as CenterMembers;
 use App\Livewire\Admin\Certificates as AdminCertificates;
 use App\Livewire\Admin\CourseReview;
 use App\Livewire\Admin\CourseReviewQueue;
@@ -90,6 +92,8 @@ Route::get('cookie-policy', [PublicPageController::class, 'cookiePolicy'])->name
 
 Route::get('courses', CourseCatalogue::class)->name('courses.index');
 Route::get('courses/{slug}', [PublicCourseController::class, 'show'])->name('courses.show');
+Route::get('c/{center:slug}', [\App\Http\Controllers\CenterPageController::class, 'show'])->name('centers.show');
+Route::get('c/{center:slug}/courses/{slug}', [PublicCourseController::class, 'centerCourse'])->name('centers.courses.show');
 Route::get('lecturers', LecturerDirectory::class)->name('lecturers.index');
 Route::get('lecturers/{user}', [PublicCourseController::class, 'lecturerProfile'])->name('lecturers.show');
 
@@ -113,6 +117,11 @@ Route::get('lecturer-application', LecturerApplicationForm::class)
     ->name('lecturer-application');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('join-center', \App\Livewire\Student\JoinCenter::class)->name('join-center');
+    Route::get('center/members', CenterMembers::class)->name('center.members');
+    Route::get('center/settings', \App\Livewire\Center\Profile::class)->name('center.settings');
+    Route::get('center/export', [\App\Http\Controllers\CenterExportController::class, 'own'])->name('center.export');
+    Route::post('center/leave', [\App\Http\Controllers\CenterEntryController::class, 'leave'])->name('center.leave');
     Route::get('my-courses', StudentMyCourses::class)->name('my-courses.index');
     Route::get('my-courses/{course}/classroom', Classroom::class)->name('my-courses.classroom');
     Route::get('my-assessments', StudentAssessments::class)->name('my-assessments.index');
@@ -172,6 +181,16 @@ Route::middleware(['auth', 'verified'])
         Route::get('settings', AdminSettings::class)
             ->middleware('permission:manage settings')
             ->name('settings');
+
+        Route::get('centers', AdminCenters::class)
+            ->middleware('permission:manage centers')
+            ->name('centers');
+        Route::get('centers/{center}/terms', \App\Livewire\Admin\CenterTerms::class)
+            ->middleware('permission:manage centers')
+            ->name('centers.terms');
+        Route::get('centers/{center}/export', [\App\Http\Controllers\CenterExportController::class, 'center'])
+            ->middleware('permission:manage centers')
+            ->name('centers.export');
 
         Route::get('users', AdminUsers::class)
             ->middleware('permission:manage users')

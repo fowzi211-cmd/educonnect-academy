@@ -54,6 +54,12 @@ class CommissionService
         }
 
         $course = $transaction->course;
+
+        // The student paid the center directly, so the center settles with its lecturers.
+        if ($course->center_id !== \App\Models\Center::MOTHER_ID) {
+            return null;
+        }
+
         $lecturer = $this->primaryLecturerFor($course);
 
         if (! $lecturer) {

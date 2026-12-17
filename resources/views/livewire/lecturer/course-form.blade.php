@@ -58,6 +58,17 @@
 
             <div class="bg-white shadow-sm sm:rounded-lg p-6">
                 <form wire:submit="save" class="space-y-4">
+                    @if (! $course && $centers->count() > 1)
+                        <div>
+                            <x-input-label for="center_id" :value="__('Center')" />
+                            <select wire:model="center_id" id="center_id" class="rounded-md shadow-sm block mt-1 w-full">
+                                @foreach ($centers as $center)
+                                    <option value="{{ $center->id }}">{{ $center->name }}</option>
+                                @endforeach
+                            </select>
+                            <x-input-error :messages="$errors->get('center_id')" class="mt-2" />
+                        </div>
+                    @endif
                     <div>
                         <x-input-label for="title" :value="__('Course Title')" />
                         <x-text-input wire:model="title" id="title" class="block mt-1 w-full" type="text" />

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCenter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LiveClass extends Model
 {
+    use BelongsToCenter;
+
     public const STATUS_SCHEDULED = 'scheduled';
 
     public const STATUS_CANCELLED = 'cancelled';

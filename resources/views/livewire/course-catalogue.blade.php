@@ -4,7 +4,7 @@
             <h1 class="text-3xl font-bold text-gray-900">{{ __('Course Catalogue') }}</h1>
             <p class="mt-2 text-gray-600">{{ __('Browse live and recorded courses across every subject.') }}</p>
 
-            <div class="mt-6 grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-5 gap-3">
                 <input wire:model.live.debounce.400ms="keyword" type="text" placeholder="{{ __('Search courses') }}"
                     class="border-gray-300 focus:border-brand-primary focus:ring-brand-primary rounded-lg shadow-sm sm:col-span-2" />
 
@@ -12,6 +12,13 @@
                     <option value="">{{ __('All Categories') }}</option>
                     @foreach ($categories as $cat)
                         <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                    @endforeach
+                </select>
+
+                <select wire:model.live="center" class="border-gray-300 focus:border-brand-primary focus:ring-brand-primary rounded-lg shadow-sm">
+                    <option value="">{{ __('All Centers') }}</option>
+                    @foreach ($centers as $c)
+                        <option value="{{ $c->id }}">{{ $c->is_mother ? __('Main center') : $c->name }}</option>
                     @endforeach
                 </select>
 
@@ -40,6 +47,9 @@
                     @endif
                     <div class="p-5">
                         <div class="text-xs font-semibold text-brand-primary">{{ $course->category?->name }}</div>
+                        @if ($course->center && ! $course->center->is_mother)
+                            <div class="mt-1 inline-block rounded border border-gray-900 px-2 text-xs text-gray-900">{{ $course->center->name }}</div>
+                        @endif
                         <h3 class="mt-1.5 font-semibold text-gray-900 group-hover:text-brand-primary transition">{{ $course->title }}</h3>
                         <p class="mt-1.5 text-sm text-gray-600 line-clamp-2">{{ $course->short_description }}</p>
                         <div class="mt-4 flex items-center justify-between text-sm">

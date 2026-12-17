@@ -101,7 +101,7 @@ class GlobalSearch extends Component
         $active = mb_strlen($needle) >= 2;
 
         $courses = $active
-            ? Course::where('status', Course::STATUS_PUBLISHED)
+            ? Course::publicListing()
                 ->where('title', 'like', '%'.$needle.'%')
                 ->orderBy('title')
                 ->limit(5)

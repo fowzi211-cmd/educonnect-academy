@@ -131,6 +131,7 @@ class Students extends Component
             try {
                 Mail::to($student->email)->send(new CourseMessage(
                     $this->subject, $this->message, $this->course->title, Auth::user()->name, Auth::user()->email, $student->name,
+                    $this->course->center && ! $this->course->center->is_mother ? $this->course->center->senderName() : null,
                 ));
                 $sent++;
             } catch (Throwable $e) {

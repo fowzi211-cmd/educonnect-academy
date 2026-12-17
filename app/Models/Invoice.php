@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCenter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Invoice extends Model
 {
+    use BelongsToCenter;
+
     public const STATUS_PAID = 'paid';
 
     public const STATUS_VOID = 'void';
@@ -52,5 +55,13 @@ class Invoice extends Model
     public function items(): HasMany
     {
         return $this->hasMany(InvoiceItem::class);
+    }
+
+    /** Scoped through the transaction's course. */
+    public function constrainToCenter(\Illuminate\Database\Eloquent\Builder $builder, int $centerId): void
+    {
+        $builder->whereIn($this->qualifyColumn('transaction_id'), Transaction::withoutGlobalScopes()
+            ->whereIn('course_id', Course::withoutGlobalScopes()->where('center_id', $centerId)->select('id'))
+            ->select('id'));
     }
 }

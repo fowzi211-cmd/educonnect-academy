@@ -15,17 +15,18 @@ class PublicPageController extends Controller
     public function home(): View
     {
         return view('public.home', [
-            'featuredCourses' => Course::published()
-                ->with(['category', 'lecturers'])
+            'featuredCourses' => Course::publicListing()
+                ->with(['category', 'lecturers', 'center'])
                 ->latest('published_at')
                 ->take(6)
                 ->get(),
             'stats' => [
-                'courses' => Course::published()->count(),
+                'courses' => Course::publicListing()->count(),
                 'lecturers' => User::role('lecturer')->count(),
                 'students' => User::role('student')->count(),
                 'categories' => Category::where('is_active', true)->count(),
             ],
+            'centers' => \App\Models\Center::where('is_active', true)->where('is_mother', false)->orderBy('name')->get(),
             'newsItems' => NewsItem::published()->orderBy('position')->get(),
         ]);
     }

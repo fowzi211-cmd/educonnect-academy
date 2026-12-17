@@ -6,6 +6,15 @@
             <span>{{ $course->title }}</span>
         </nav>
 
+        @if ($course->center && ! $course->center->is_mother)
+            <a href="{{ route('centers.show', $course->center) }}" wire:navigate class="mb-4 flex w-fit items-center gap-3 rounded-lg border-2 border-gray-900 px-3 py-2 bg-white">
+                @if ($course->center->logoUrl())
+                    <img src="{{ $course->center->logoUrl() }}" alt="{{ $course->center->name }}" class="h-8 w-8 object-contain">
+                @endif
+                <span>{{ __('Offered by') }} <strong>{{ $course->center->name }}</strong></span>
+            </a>
+        @endif
+
         @if ($course->image_path)
             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($course->image_path) }}" alt="{{ $course->title }}" class="w-full h-64 object-cover rounded-lg">
         @endif

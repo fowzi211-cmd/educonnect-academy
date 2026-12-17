@@ -2,17 +2,28 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCenter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Coupon extends Model
 {
+    use BelongsToCenter;
+
+    protected static function booted(): void
+    {
+        static::creating(function ($model) {
+            $model->center_id ??= \App\Support\CenterContext::restrictedId() ?: Center::MOTHER_ID;
+        });
+    }
+
     public const TYPE_PERCENTAGE = 'percentage';
 
     public const TYPE_FIXED = 'fixed';
 
     protected $fillable = [
+        'center_id',
         'code', 'type', 'value', 'course_id', 'user_id',
         'max_redemptions', 'times_redeemed', 'expires_at', 'is_active',
     ];
@@ -59,6 +70,10 @@ class Coupon extends Model
             return __('This coupon has reached its usage limit.');
         }
 
+        if ((int) $this->center_id !== (int) $course->center_id) {
+            return __('This coupon is not valid for this course.');
+        }
+
         if ($this->course_id && $this->course_id !== $course->id) {
             return __('This coupon is not valid for this course.');
         }
@@ -81,5 +96,10 @@ class Coupon extends Model
             : (float) $this->value;
 
         return round(min($discount, $amount), 2);
+    }
+
+    public function constrainToCenter(\Illuminate\Database\Eloquent\Builder $builder, int $centerId): void
+    {
+        $builder->where($this->qualifyColumn('center_id'), $centerId);
     }
 }

@@ -9,6 +9,8 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+Schedule::command('centers:remind')->daily();
+
 Schedule::call(function (PaymentService $payments) {
     $payments->expireLapsedSubscriptions();
     $payments->expireLapsedGracePeriods();

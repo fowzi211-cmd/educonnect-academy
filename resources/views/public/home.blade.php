@@ -91,6 +91,23 @@
         </div>
     </section>
 
+    <!-- Training centers -->
+    @if ($centers->isNotEmpty())
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <h2 class="text-3xl font-bold text-gray-900 text-center">{{ __('Our Training Centers') }}</h2>
+            <div class="mt-8 flex flex-wrap justify-center gap-4">
+                @foreach ($centers as $c)
+                    <a href="{{ route('centers.show', $c) }}" wire:navigate class="flex items-center gap-3 rounded-lg border-2 border-gray-900 bg-white px-5 py-3 text-lg font-semibold">
+                        @if ($c->logoUrl())
+                            <img src="{{ $c->logoUrl() }}" alt="" class="h-10 w-10 object-contain">
+                        @endif
+                        {{ $c->name }}
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     <!-- Featured courses -->
     @if ($featuredCourses->isNotEmpty())
         <section class="bg-gray-50 border-y border-gray-100">

@@ -31,6 +31,7 @@ new class extends Component
         $education[] = $item('My Learning', 'my-courses.index', 'my-courses.*');
         $education[] = $item('My Assessments', 'my-assessments.index', 'my-assessments.*');
         $education[] = $item('My Schedule', 'my-schedule.index', 'my-schedule.*');
+        $education[] = $item('Join a Center', 'join-center');
         $education[] = $item('My Certificates', 'my-certificates.index', 'my-certificates.*');
         $payments[] = $item('My Subscriptions', 'my-subscriptions.index', 'my-subscriptions.*');
     }
@@ -51,6 +52,10 @@ new class extends Component
 
     if ($user->can('manage users')) {
         $people[] = $item('Users', 'admin.users.index');
+    }
+    if (\App\Support\CenterContext::restrictedId()) {
+        $people[] = $item('Center Members', 'center.members');
+        $administration[] = $item('Center Settings', 'center.settings');
     }
     if ($user->can('manage lecturer applications')) {
         $people[] = $item('Lecturer Applications', 'admin.lecturer-applications.index', 'admin.lecturer-applications.*');
@@ -78,6 +83,9 @@ new class extends Component
     }
     if ($user->can('view audit logs')) {
         $administration[] = $item('Audit Logs', 'admin.audit-logs');
+    }
+    if ($user->can('manage centers')) {
+        $administration[] = $item('Training Centers', 'admin.centers');
     }
     if ($user->can('manage settings')) {
         $administration[] = $item('Settings', 'admin.settings');

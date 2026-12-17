@@ -21,6 +21,9 @@ class CourseCatalogue extends Component
     public ?int $category = null;
 
     #[Url]
+    public ?int $center = null;
+
+    #[Url]
     public string $level = '';
 
     #[Url]
@@ -33,9 +36,9 @@ class CourseCatalogue extends Component
 
     public function render()
     {
-        $courses = Course::query()
-            ->published()
-            ->with('category', 'lecturers')
+        $courses = Course::publicListing()
+            ->with('category', 'lecturers', 'center')
+            ->when($this->center, fn ($query) => $query->where('center_id', $this->center))
             ->when($this->keyword, fn ($query) => $query->where(function ($q) {
                 $q->where('title', 'like', "%{$this->keyword}%")
                     ->orWhere('short_description', 'like', "%{$this->keyword}%");
@@ -49,6 +52,7 @@ class CourseCatalogue extends Component
         return view('livewire.course-catalogue', [
             'courses' => $courses,
             'categories' => Category::where('is_active', true)->orderBy('name')->get(),
+            'centers' => \App\Models\Center::where('is_active', true)->orderByDesc('is_mother')->orderBy('name')->get(),
         ]);
     }
 }

@@ -93,7 +93,8 @@ class Users extends Component
 
     protected function assignableRoles(): array
     {
-        $roles = Role::orderBy('name')->pluck('name')->all();
+        // Center administrators are created from the Training Centers page, together with their center.
+        $roles = Role::where('name', '!=', 'center_administrator')->orderBy('name')->pluck('name')->all();
 
         if (! Auth::user()->hasRole('super_administrator')) {
             $roles = array_values(array_diff($roles, ['super_administrator']));
@@ -158,6 +159,7 @@ class Users extends Component
         $user->profile()->create(['preferred_language' => $preferredLanguage]);
 
         $user->assignRole($role);
+        $user->centers()->syncWithoutDetaching([\App\Models\Center::MOTHER_ID => ['is_lecturer' => $role === 'lecturer', 'joined_via' => 'admin']]);
 
         AuditLog::record('user.created', subject: $user, new: ['email' => $user->email, 'role' => $role, 'password_set_by_admin' => $password !== null]);
 

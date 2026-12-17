@@ -11,7 +11,7 @@ class MyCourses extends Component
 {
     public function render()
     {
-        $courses = Auth::user()->enrolledCourses()->with('category', 'lecturers')->get();
+        $courses = Auth::user()->enrolledCourses()->with('category', 'lecturers', 'center')->get();
 
         return view('livewire.student.my-courses', [
             'courses' => $courses,

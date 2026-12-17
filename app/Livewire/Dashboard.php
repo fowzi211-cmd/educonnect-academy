@@ -35,14 +35,34 @@ class Dashboard extends Component
 
     protected function operationalStats(): array
     {
+        $people = $this->peopleCounts();
+
         return [
-            'total_users' => User::count(),
-            'active_students' => User::role('student')->count(),
-            'active_lecturers' => User::role('lecturer')->count(),
+            'total_users' => $people[0],
+            'active_students' => $people[1],
+            'active_lecturers' => $people[2],
             'published_courses' => Course::where('status', Course::STATUS_PUBLISHED)->count(),
             'courses_awaiting_review' => Course::where('status', Course::STATUS_UNDER_REVIEW)->count(),
             'upcoming_live_classes' => LiveClass::where('status', LiveClass::STATUS_SCHEDULED)->where('starts_at', '>=', now())->count(),
             'completion_rate' => $this->overallCompletionRate(),
+        ];
+    }
+
+    /** @return array{0: int, 1: int, 2: int} everyone, students, lecturers: platform-wide, or for the center being worked in */
+    protected function peopleCounts(): array
+    {
+        $centerId = \App\Support\CenterContext::restrictedId();
+
+        if ($centerId === null) {
+            return [User::count(), User::role('student')->count(), User::role('lecturer')->count()];
+        }
+
+        $members = \Illuminate\Support\Facades\DB::table('center_user')->where('center_id', $centerId);
+
+        return [
+            (clone $members)->count(),
+            (clone $members)->where('is_admin', false)->where('is_lecturer', false)->count(),
+            (clone $members)->where('is_lecturer', true)->count(),
         ];
     }
 

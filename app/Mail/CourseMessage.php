@@ -17,11 +17,13 @@ class CourseMessage extends Mailable
         public string $senderName,
         public string $senderEmail,
         public string $studentName,
+        public ?string $centerName = null,
     ) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
+            from: $this->centerName ? new Address(config('mail.from.address'), $this->centerName) : null,
             subject: $this->messageSubject,
             replyTo: [new Address($this->senderEmail, $this->senderName)],
         );

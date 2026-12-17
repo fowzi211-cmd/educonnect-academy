@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCenter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,8 @@ use Illuminate\Support\Str;
 
 class Course extends Model
 {
+    use BelongsToCenter;
+
     use SoftDeletes;
 
     public const STATUS_DRAFT = 'draft';
@@ -47,7 +50,7 @@ class Course extends Model
     public const DELIVERY_FORMATS = ['live', 'recorded', 'blended'];
 
     protected $fillable = [
-        'title', 'slug', 'short_description', 'full_description', 'image_path',
+        'center_id', 'title', 'slug', 'short_description', 'full_description', 'image_path',
         'promotional_video_url', 'category_id', 'level', 'teaching_language',
         'delivery_format', 'monthly_price', 'one_time_price', 'currency',
         'trial_period_days', 'max_students', 'enrolment_opens_at', 'enrolment_closes_at',
@@ -73,6 +76,8 @@ class Course extends Model
     protected static function booted(): void
     {
         static::creating(function (Course $course) {
+            $course->center_id ??= \App\Support\CenterContext::restrictedId() ?: Center::MOTHER_ID;
+
             if (empty($course->slug)) {
                 $course->slug = static::uniqueSlug($course->title);
             }
@@ -91,6 +96,11 @@ class Course extends Model
         }
 
         return $slug;
+    }
+
+    public function center(): BelongsTo
+    {
+        return $this->belongsTo(Center::class);
     }
 
     public function category(): BelongsTo
@@ -187,6 +197,14 @@ class Course extends Model
         return $query->where('status', self::STATUS_PUBLISHED);
     }
 
+    /** What visitors may see: published courses of centers that are open (a suspended center's courses are hidden). */
+    public function scopePublicListing(Builder $query): Builder
+    {
+        return $query->withoutGlobalScope(\App\Models\Scopes\CenterScope::class)
+            ->where('status', self::STATUS_PUBLISHED)
+            ->whereIn('center_id', Center::where('is_active', true)->select('id'));
+    }
+
     public function isEditableBy(User $user): bool
     {
         if ($user->can('review courses') || $user->can('publish courses')) {
@@ -247,5 +265,10 @@ class Course extends Model
             ->count();
 
         return (int) round(($completed / $videoIds->count()) * 100);
+    }
+
+    public function constrainToCenter(\Illuminate\Database\Eloquent\Builder $builder, int $centerId): void
+    {
+        $builder->where($this->qualifyColumn('center_id'), $centerId);
     }
 }

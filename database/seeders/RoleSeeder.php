@@ -20,6 +20,7 @@ class RoleSeeder extends Seeder
         'finance_officer',
         'administrator',
         'super_administrator',
+        'center_administrator',
     ];
 
     /**
@@ -44,6 +45,7 @@ class RoleSeeder extends Seeder
         'view reports',
         'manage content',
         'view audit logs',
+        'manage centers',
     ];
 
     public function run(): void
@@ -93,6 +95,18 @@ class RoleSeeder extends Seeder
             'view reports',
             'manage content',
             'view audit logs',
+        ]);
+
+        // Runs a training center: its courses, students, enrolments, payments and
+        // certificates. Everything is limited to that center (see App\Support\CenterContext).
+        Role::findByName('center_administrator')->givePermissionTo([
+            'access admin panel',
+            'manage own courses',
+            'review courses',
+            'publish courses',
+            'manage enrolments',
+            'manage finances',
+            'manage certificates',
         ]);
 
         Role::findByName('super_administrator')->givePermissionTo(self::PERMISSIONS);

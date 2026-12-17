@@ -4,6 +4,8 @@ namespace App\Livewire\Lecturer;
 
 use App\Models\AuditLog;
 use App\Models\Category;
+use App\Models\Center;
+use App\Support\CenterContext;
 use App\Models\Course;
 use App\Support\Money;
 use Illuminate\Support\Facades\Auth;
@@ -38,6 +40,8 @@ class CourseForm extends Component
 
     public string $currency = '';
 
+    public int $center_id = 0;
+
     public ?int $trial_period_days = null;
 
     public ?int $max_students = null;
@@ -53,6 +57,7 @@ class CourseForm extends Component
     public function mount(?Course $course = null): void
     {
         $this->currency = Money::defaultCurrency();
+        $this->center_id = (int) ($this->offeredCenters()->first()?->id ?? Center::MOTHER_ID);
 
         if ($course && $course->exists) {
             abort_unless($course->isEditableBy(Auth::user()), 403);
@@ -71,12 +76,26 @@ class CourseForm extends Component
             $this->max_students = $course->max_students;
             $this->certificate_available = $course->certificate_available;
             $this->currency = $course->currency ?: $this->currency;
+            $this->center_id = (int) $course->center_id;
         }
+    }
+
+    /** @return \Illuminate\Support\Collection<int, Center> the centers a new course can be created in */
+    protected function offeredCenters()
+    {
+        $restricted = CenterContext::restrictedId();
+
+        $centers = $restricted
+            ? Center::whereKey($restricted)->get()
+            : Center::offeringFor(Auth::user());
+
+        return $centers->isEmpty() ? Center::whereKey(Center::MOTHER_ID)->get() : $centers;
     }
 
     protected function rules(): array
     {
         return [
+            'center_id' => $this->course ? ['nullable'] : ['required', 'in:'.$this->offeredCenters()->pluck('id')->implode(',')],
             'title' => ['required', 'string', 'max:255'],
             'short_description' => ['required', 'string', 'max:255'],
             'full_description' => ['required', 'string', 'max:10000'],
@@ -100,6 +119,7 @@ class CourseForm extends Component
         unset($validated['image']);
 
         if ($this->course) {
+            unset($validated['center_id']); // a course never moves between centers
             $old = $this->course->only(array_keys($validated));
             $this->course->update($validated);
             AuditLog::record('course.updated', subject: $this->course, old: $old, new: $validated);
@@ -167,6 +187,7 @@ class CourseForm extends Component
     public function render()
     {
         return view('livewire.lecturer.course-form', [
+            'centers' => $this->offeredCenters(),
             'categories' => Category::where('is_active', true)->orderBy('name')->get(),
         ]);
     }
