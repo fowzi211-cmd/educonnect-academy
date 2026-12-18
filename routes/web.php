@@ -83,6 +83,7 @@ Route::get('/', [PublicPageController::class, 'home'])->name('home');
 Route::get('about', [PublicPageController::class, 'about'])->name('about');
 Route::get('how-it-works', [PublicPageController::class, 'howItWorks'])->name('how-it-works');
 Route::get('assessments', [PublicPageController::class, 'assessments'])->name('assessments');
+Route::view('for-lecturers', 'public.for-lecturers')->name('for-lecturers');
 Route::get('faq', [PublicPageController::class, 'faq'])->name('faq');
 Route::get('contact', [PublicPageController::class, 'contact'])->name('contact');
 Route::get('terms', [PublicPageController::class, 'terms'])->name('terms');

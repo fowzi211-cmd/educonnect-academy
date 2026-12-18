@@ -19,6 +19,9 @@ return [
 
     'default_currency' => env('PLATFORM_DEFAULT_CURRENCY', 'SDG'),
 
+    // The WhatsApp number shown on the "For lecturers and centers" page (digits only, with country code).
+    'whatsapp' => env('PLATFORM_WHATSAPP', '966535323414'),
+
     /*
     |--------------------------------------------------------------------------
     | Policy Version

@@ -43,6 +43,7 @@
                                     $link('About', 'about'),
                                     $link('How It Works', 'how-it-works'),
                                     $link('Assessments', 'assessments'),
+                                    $link('For Lecturers and Centers', 'for-lecturers'),
                                     $link('FAQ', 'faq'),
                                     $link('Contact', 'contact'),
                                 ]],
@@ -106,6 +107,7 @@
                             <li><a href="{{ route('lecturers.index') }}" wire:navigate class="hover:text-white transition">{{ __('Lecturers') }}</a></li>
                             <li><a href="{{ route('how-it-works') }}" wire:navigate class="hover:text-white transition">{{ __('How It Works') }}</a></li>
                             <li><a href="{{ route('assessments') }}" wire:navigate class="hover:text-white transition">{{ __('Assessments') }}</a></li>
+                            <li><a href="{{ route('for-lecturers') }}" wire:navigate class="hover:text-white transition">{{ __('For Lecturers and Centers') }}</a></li>
                             <li><a href="{{ route('faq') }}" wire:navigate class="hover:text-white transition">{{ __('FAQ') }}</a></li>
                             <li><a href="{{ route('contact') }}" wire:navigate class="hover:text-white transition">{{ __('Contact') }}</a></li>
                         </ul>
