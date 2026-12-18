@@ -55,7 +55,9 @@
             <div>
                 <h2 class="font-semibold text-gray-900">{{ __('Lecturer') }}</h2>
                 @foreach ($course->lecturers as $lecturer)
-                    <a href="{{ route('lecturers.show', $lecturer) }}" wire:navigate class="mt-2 flex items-center gap-3 hover:opacity-80">
+                    {{-- Lecturers of a center have no public profile page unless approved as platform lecturers. --}}
+                    @php($hasProfile = $lecturer->lecturerProfile?->status === \App\Models\LecturerProfile::STATUS_APPROVED)
+                    <{{ $hasProfile ? 'a' : 'div' }} @if ($hasProfile) href="{{ route('lecturers.show', $lecturer) }}" wire:navigate @endif class="mt-2 flex items-center gap-3 {{ $hasProfile ? 'hover:opacity-80' : '' }}">
                         @if ($lecturer->lecturerProfile?->photo_path)
                             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($lecturer->lecturerProfile->photo_path) }}" alt="{{ $lecturer->name }}" class="h-10 w-10 rounded-full object-cover">
                         @else
@@ -67,7 +69,7 @@
                             <div class="text-sm font-medium text-gray-900">{{ $lecturer->name }}</div>
                             <div class="text-xs text-gray-600">{{ $lecturer->lecturerProfile?->headline }}</div>
                         </div>
-                    </a>
+                    </{{ $hasProfile ? 'a' : 'div' }}>
                 @endforeach
 
                 <div class="mt-6 border border-gray-200 rounded-lg p-4">

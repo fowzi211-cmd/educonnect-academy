@@ -54,7 +54,7 @@ class PublicCourseController extends Controller
             ->with('user')
             ->firstOrFail();
 
-        $courses = $user->coursesTeaching()->published()->get();
+        $courses = $user->coursesTeaching()->publicListing()->get();
 
         return view('public.lecturer-profile', [
             'profile' => $profile,

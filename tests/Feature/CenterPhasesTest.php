@@ -159,6 +159,17 @@ class CenterPhasesTest extends TestCase
         $this->assertFalse($this->a->members()->where('users.id', $student->id)->exists());
     }
 
+    public function test_a_centers_lecturer_without_a_public_profile_is_shown_without_a_dead_link(): void
+    {
+        $course = $this->course($this->a, 'lec-a');
+        $lecturer = User::find($course->created_by);
+        $lecturer->update(['name' => 'Center Teacher']);
+        $course->lecturers()->attach($lecturer->id, ['is_primary' => true]);
+
+        $page = $this->get(route('centers.courses.show', [$this->a, 'lec-a']))->assertOk()->assertSee('Center Teacher');
+        $page->assertDontSee(route('lecturers.show', $lecturer), false);
+    }
+
     public function test_a_center_has_its_own_public_page_with_its_courses_only(): void
     {
         $this->course($this->a, 'pa');
