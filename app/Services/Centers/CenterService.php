@@ -141,7 +141,8 @@ class CenterService
 
         if ($lecturer) {
             $user->assignRole('lecturer');
-        } elseif (! $user->centers()->wherePivot('is_lecturer', true)->exists()) {
+        } elseif (! $user->centers()->wherePivot('is_lecturer', true)->exists() && $user->lecturerProfile?->status !== \App\Models\LecturerProfile::STATUS_APPROVED) {
+            // Keep the role of someone approved as a platform lecturer; only the center's own grant is withdrawn.
             $user->removeRole('lecturer');
         }
     }

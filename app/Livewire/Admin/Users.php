@@ -249,7 +249,7 @@ class Users extends Component
 
         $this->reset(['editingId']);
         $this->changingRoleId = $id;
-        $this->newRole = $user->roles->first()?->name ?? '';
+        $this->newRole = $user->roles->where('name', '!=', 'center_administrator')->first()?->name ?? '';
     }
 
     public function cancelChangeRole(): void
@@ -267,9 +267,16 @@ class Users extends Component
             'newRole' => ['required', 'string', Rule::in($this->assignableRoles())],
         ]);
 
-        $old = ['role' => $user->roles->first()?->name];
+        $old = ['role' => $user->roles->pluck('name')->implode(', ')];
+
+        // Running a center is not a "role to swap": it comes from the Training Centers page and only goes with the center.
+        $runsACenter = $user->hasRole('center_administrator');
 
         $user->syncRoles([$validated['newRole']]);
+
+        if ($runsACenter) {
+            $user->assignRole('center_administrator');
+        }
 
         AuditLog::record('user.role_changed', subject: $user, old: $old, new: ['role' => $validated['newRole']]);
 

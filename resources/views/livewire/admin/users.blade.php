@@ -225,6 +225,9 @@
                                                     @endforeach
                                                 </select>
                                                 <x-input-error :messages="$errors->get('newRole')" class="mt-1" />
+                                                @if ($user->hasRole('center_administrator'))
+                                                    <p class="mt-1 text-sm text-gray-800">{{ __('This person also runs a training center. That stays; only their other role changes.') }}</p>
+                                                @endif
                                             </div>
                                             <x-primary-button wire:click="confirmChangeRole">{{ __('Save') }}</x-primary-button>
                                             <x-secondary-button wire:click="cancelChangeRole">{{ __('Cancel') }}</x-secondary-button>

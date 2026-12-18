@@ -7,6 +7,7 @@ use App\Models\Center;
 use App\Models\User;
 use App\Services\Centers\CenterService;
 use App\Support\CenterContext;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Livewire\Attributes\Layout;
@@ -79,6 +80,9 @@ class Members extends Component
     public function toggleLecturer(int $userId, CenterService $centers): void
     {
         $member = $this->membership($userId);
+
+        // The administrator can make only themselves a lecturer; other administrators stay as they are.
+        abort_if($member->is_admin && $userId !== Auth::id(), 403);
 
         $centers->setLecturer($this->center(), User::findOrFail($userId), ! $member->is_lecturer);
     }

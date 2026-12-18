@@ -77,7 +77,8 @@
                                 <td class="px-4 py-3">{{ $center->is_mother ? '—' : $statements->termsLabel($center) }}</td>
                                 <td class="px-4 py-3" dir="ltr">{{ $center->is_mother ? '—' : ($balances[$center->id] ? \App\Support\Money::format($balances[$center->id]) : '—') }}</td>
                                 <td class="px-4 py-3">{{ $center->is_active ? __('Active') : __('Suspended') }}</td>
-                                <td class="px-4 py-3 whitespace-nowrap">
+                                <td class="px-4 py-3">
+                                  <div class="flex flex-wrap gap-2 min-w-[18rem] w-[22rem]">
                                     <button type="button" wire:click="startEdit({{ $center->id }})" class="underline">{{ __('Rename') }}</button>
                                     <button type="button" wire:click="newCode({{ $center->id }})" wire:confirm="{{ __('Change the join code? The old code stops working.') }}" class="underline text-amber-700">{{ __('New code') }}</button>
                                     @unless ($center->is_mother)
@@ -87,6 +88,7 @@
                                         <button type="button" wire:click="enter({{ $center->id }})" class="underline text-green-700">{{ __('Enter center') }}</button>
                                         <button type="button" wire:click="toggleActive({{ $center->id }})" class="underline text-red-600">{{ $center->is_active ? __('Suspend') : __('Activate') }}</button>
                                     @endunless
+                                  </div>
                                 </td>
                             </tr>
                         @endforeach

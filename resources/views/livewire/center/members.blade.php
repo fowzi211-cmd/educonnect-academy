@@ -62,11 +62,21 @@
                                 <td class="px-4 py-3 font-medium">{{ $member->name }}</td>
                                 <td class="px-4 py-3" dir="ltr">{{ $member->email }}</td>
                                 <td class="px-4 py-3">
-                                    @if ($member->pivot->is_admin) {{ __('Center administrator') }}
+                                    @if ($member->pivot->is_admin) {{ __('Center administrator') }}@if ($member->pivot->is_lecturer), {{ __('Lecturer') }}@endif
                                     @elseif ($member->pivot->is_lecturer) {{ __('Lecturer') }}
                                     @else {{ __('Student') }} @endif
                                 </td>
-                                <td class="px-4 py-3 whitespace-nowrap">
+                                <td class="px-4 py-3">
+                                  <div class="flex flex-wrap gap-2 min-w-[16rem] w-[20rem]">
+                                    {{-- The administrator may teach in their own center; they change only their own teaching role. --}}
+                                    @if ($member->pivot->is_admin && $member->id === auth()->id())
+                                        <button type="button" wire:click="toggleLecturer({{ $member->id }})" class="underline">
+                                            {{ $member->pivot->is_lecturer ? __('Stop teaching in this center') : __('Teach in this center') }}
+                                        </button>
+                                        @if ($member->pivot->is_lecturer)
+                                            <button type="button" wire:click="editBio({{ $member->id }})" class="underline">{{ __('Public bio') }}</button>
+                                        @endif
+                                    @endif
                                     @unless ($member->pivot->is_admin)
                                         <button type="button" wire:click="toggleLecturer({{ $member->id }})" class="underline">
                                             {{ $member->pivot->is_lecturer ? __('Remove lecturer role') : __('Make lecturer') }}
@@ -77,6 +87,7 @@
                                         <button type="button" wire:click="sendLink({{ $member->id }})" class="underline">{{ __('Send password link') }}</button>
                                         <button type="button" wire:click="remove({{ $member->id }})" wire:confirm="{{ __('Remove this person from the center?') }}" class="underline text-red-600">{{ __('Remove') }}</button>
                                     @endunless
+                                  </div>
                                 </td>
                             </tr>
                         @empty

@@ -1467,5 +1467,8 @@
     "{0} no lessons|{1} 1 lesson|[2,*] :count lessons": "{0} بلا دروس|{1} درس واحد|[2,*] :count دروس",
     "{1} Lecturer|[2,*] Lecturers": "{1} المحاضر|[2,*] المحاضرون",
     "{1} 1 course|[2,*] :count courses": "{1} دورة واحدة|[2,*] :count دورات",
-    "Courses coming soon": "دورات قريباً"
+    "Courses coming soon": "دورات قريباً",
+    "This person also runs a training center. That stays; only their other role changes.": "هذا الشخص يدير مركز تدريب أيضاً. تبقى إدارة المركز كما هي، ويتغير دوره الآخر فقط.",
+    "Teach in this center": "أدرّس في هذا المركز",
+    "Stop teaching in this center": "التوقف عن التدريس في هذا المركز"
 }
