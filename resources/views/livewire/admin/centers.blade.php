@@ -5,6 +5,17 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            @if ($credentials)
+                <div class="border-2 border-gray-900 rounded-lg bg-amber-50 p-6 space-y-3" style="background:#fef3c7">
+                    <h3 class="font-semibold text-lg">{{ __('Temporary password for :center', ['center' => $credentials['center']]) }}</h3>
+                    <p class="text-lg">{{ __('It is shown only now. Send it to the administrator; they must choose their own password at first sign-in.') }}</p>
+                    <pre dir="ltr" class="bg-white border border-gray-900 rounded p-3 text-lg whitespace-pre-wrap select-all">{{ $credentials['url'] }}
+{{ $credentials['email'] }}
+{{ $credentials['password'] }}</pre>
+                    <button type="button" wire:click="clearCredentials" class="underline">{{ __('I have copied it') }}</button>
+                </div>
+            @endif
+
             <form wire:submit="create" class="bg-white shadow-sm sm:rounded-lg p-6 grid sm:grid-cols-3 gap-4 items-start">
                 <h3 class="font-medium text-gray-900 sm:col-span-3">{{ __('Open a new center') }}</h3>
                 <div>
@@ -23,6 +34,10 @@
                     <x-input-error :messages="$errors->get('adminEmail')" class="mt-1" />
                 </div>
                 <div class="sm:col-span-3">
+                    <label class="flex items-center gap-2 mb-3">
+                        <input type="checkbox" wire:model="temporaryPassword" class="rounded">
+                        {{ __('Do not email: give me a temporary password to hand over myself') }}
+                    </label>
                     <p class="text-sm text-gray-600 mb-3">{{ __('The administrator gets an email to set a password. They run the center: its courses, members, enrolments and payments.') }}</p>
                     <x-primary-button>{{ __('Create center') }}</x-primary-button>
                 </div>
@@ -64,6 +79,7 @@
                                     <button type="button" wire:click="startEdit({{ $center->id }})" class="underline">{{ __('Rename') }}</button>
                                     <button type="button" wire:click="newCode({{ $center->id }})" wire:confirm="{{ __('Change the join code? The old code stops working.') }}" class="underline text-amber-700">{{ __('New code') }}</button>
                                     @unless ($center->is_mother)
+                                        <button type="button" wire:click="temporaryPasswordFor({{ $center->id }})" wire:confirm="{{ __('Give the center administrator a new temporary password? Their current password stops working.') }}" class="underline text-purple-700">{{ __('Temporary password') }}</button>
                                         <a href="{{ route('admin.centers.terms', $center) }}" class="underline text-blue-700">{{ __('Agreement') }}</a>
                                         <a href="{{ route('admin.centers.export', $center) }}" class="underline">{{ __('Export') }}</a>
                                         <button type="button" wire:click="enter({{ $center->id }})" class="underline text-green-700">{{ __('Enter center') }}</button>

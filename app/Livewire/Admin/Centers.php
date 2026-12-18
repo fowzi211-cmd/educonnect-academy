@@ -19,6 +19,11 @@ class Centers extends Component
 
     public string $adminEmail = '';
 
+    public bool $temporaryPassword = false;
+
+    /** @var array{center: string, email: string, password: string, url: string}|null shown once, then cleared */
+    public ?array $credentials = null;
+
     public ?int $editingId = null;
 
     public string $editingName = '';
@@ -31,9 +36,32 @@ class Centers extends Component
             'adminEmail' => ['required', 'email', 'max:255'],
         ]);
 
-        $centers->createCenter($validated['name'], $validated['adminName'], $validated['adminEmail']);
+        $this->credentials = null;
+        $center = $centers->createCenter($validated['name'], $validated['adminName'], $validated['adminEmail'], $this->temporaryPassword);
 
-        $this->reset(['name', 'adminName', 'adminEmail']);
+        if ($centers->issuedPassword) {
+            $this->credentials = ['center' => $center->name, 'email' => $validated['adminEmail'], 'password' => $centers->issuedPassword, 'url' => route('login')];
+        }
+
+        $this->reset(['name', 'adminName', 'adminEmail', 'temporaryPassword']);
+    }
+
+    /** A new temporary password for the person who runs a center (for when the email did not reach them). */
+    public function temporaryPasswordFor(int $centerId, CenterService $centers): void
+    {
+        $center = Center::findOrFail($centerId);
+        abort_if($center->is_mother, 403);
+
+        $admin = $center->members()->wherePivot('is_admin', true)->orderBy('center_user.id')->first();
+        abort_unless($admin, 404);
+
+        $password = $centers->issueTemporaryPassword($admin);
+        $this->credentials = ['center' => $center->name, 'email' => $admin->email, 'password' => $password, 'url' => route('login')];
+    }
+
+    public function clearCredentials(): void
+    {
+        $this->credentials = null;
     }
 
     public function startEdit(int $id): void

@@ -14,8 +14,11 @@ use Illuminate\Validation\ValidationException;
 
 class CenterService
 {
+    /** Set when a center was opened with a temporary password: shown once to the platform administrator, never stored. */
+    public ?string $issuedPassword = null;
+
     /** Open a center together with the person who runs it (a new account, or an existing one). */
-    public function createCenter(string $name, string $adminName, string $adminEmail): Center
+    public function createCenter(string $name, string $adminName, string $adminEmail, bool $temporaryPassword = false): Center
     {
         $existing = User::where('email', $adminEmail)->first();
 
@@ -25,7 +28,7 @@ class CenterService
             ]);
         }
 
-        return DB::transaction(function () use ($name, $adminName, $adminEmail, $existing) {
+        return DB::transaction(function () use ($name, $adminName, $adminEmail, $existing, $temporaryPassword) {
             $center = Center::create([
                 'name' => $name,
                 'slug' => Center::uniqueSlug($name),
@@ -38,7 +41,13 @@ class CenterService
 
             $center->members()->syncWithoutDetaching([$admin->id => ['is_admin' => true, 'is_lecturer' => false, 'joined_via' => 'admin']]);
             $admin->assignRole('center_administrator');
-            $this->welcome($admin, $created, $center);
+
+            if ($temporaryPassword && $created) {
+                // Handed over by the platform administrator instead of being emailed.
+                $this->issueTemporaryPassword($admin);
+            } else {
+                $this->welcome($admin, $created, $center);
+            }
 
             AuditLog::record('center.created', subject: $center, new: ['name' => $name, 'admin' => $adminEmail]);
 
@@ -89,6 +98,38 @@ class CenterService
         }
 
         return $center;
+    }
+
+    /**
+     * Give someone a one-time password to be handed over in person. They must choose their own at first sign-in.
+     * Platform administrators are never touched here.
+     */
+    public function issueTemporaryPassword(User $user): string
+    {
+        if ($user->hasAnyRole(['administrator', 'super_administrator'])) {
+            throw ValidationException::withMessages(['adminEmail' => __('This account cannot be given a temporary password.')]);
+        }
+
+        $alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $groups = [];
+        foreach (range(1, 3) as $ignored) {
+            $group = '';
+            foreach (range(1, 4) as $ignoredToo) {
+                $group .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
+            $groups[] = $group;
+        }
+        $password = implode('-', $groups);
+
+        $user->forceFill([
+            'password' => Hash::make($password),
+            'must_change_password' => true,
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        AuditLog::record('user.temporary_password_issued', subject: $user);
+
+        return $this->issuedPassword = $password;
     }
 
     public function setLecturer(Center $center, User $user, bool $lecturer): void

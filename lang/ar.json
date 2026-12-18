@@ -1361,5 +1361,16 @@
     "Reminder about the agreement with :center": "تذكير بالاتفاق مع :center",
     "The license of :center ended on :date.": "انتهى ترخيص :center في :date.",
     "The license of :center ends on :date.": "ينتهي ترخيص :center في :date.",
-    "The amount still open under the agreement is :amount.": "المبلغ المفتوح حسب الاتفاق هو :amount."
+    "The amount still open under the agreement is :amount.": "المبلغ المفتوح حسب الاتفاق هو :amount.",
+    "Enter the center code in the registration form.": "اكتب رمز المركز في نموذج التسجيل.",
+    "Do not email: give me a temporary password to hand over myself": "بلا بريد: أعطني كلمة مرور مؤقتة أسلّمها بنفسي",
+    "Temporary password for :center": "كلمة مرور مؤقتة لمركز :center",
+    "It is shown only now. Send it to the administrator; they must choose their own password at first sign-in.": "تظهر الآن فقط. أرسلها إلى المدير، وعليه أن يختار كلمة مرور خاصة به عند أول دخول.",
+    "I have copied it": "نسختها",
+    "Temporary password": "كلمة المرور المؤقتة",
+    "Give the center administrator a new temporary password? Their current password stops working.": "إعطاء مدير المركز كلمة مرور مؤقتة جديدة؟ ستتوقف كلمة مروره الحالية عن العمل.",
+    "This account cannot be given a temporary password.": "لا يمكن إعطاء هذا الحساب كلمة مرور مؤقتة.",
+    "Choose your own password": "اختر كلمة مرور خاصة بك",
+    "You signed in with a temporary password. Choose a new one to continue.": "دخلت بكلمة مرور مؤقتة. اختر كلمة جديدة للمتابعة.",
+    "Save password": "حفظ كلمة المرور"
 }

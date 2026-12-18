@@ -15,6 +15,7 @@
                     <a href="{{ route('join-center') }}" wire:navigate class="rounded-lg border-2 border-gray-900 px-4 py-2 text-center font-semibold bg-white">{{ __('Join this center') }}</a>
                 @else
                     <a href="{{ route('register') }}" wire:navigate class="rounded-lg border-2 border-gray-900 px-4 py-2 text-center font-semibold bg-white">{{ __('Register with the center code') }}</a>
+                    <p class="max-w-[14rem] text-center text-sm text-gray-800">{{ __('Enter the center code in the registration form.') }}</p>
                     <a href="{{ route('login') }}" wire:navigate class="underline text-center">{{ __('Log in') }}</a>
                 @endauth
             </div>

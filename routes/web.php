@@ -112,6 +112,10 @@ Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');
 
+Route::get('change-password', \App\Livewire\Auth\ChangeTemporaryPassword::class)
+    ->middleware('auth')
+    ->name('password.change');
+
 Route::get('lecturer-application', LecturerApplicationForm::class)
     ->middleware(['auth', 'verified'])
     ->name('lecturer-application');
