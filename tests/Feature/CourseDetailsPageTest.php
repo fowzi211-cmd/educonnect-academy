@@ -54,9 +54,9 @@ class CourseDetailsPageTest extends TestCase
 
     public function test_a_course_with_only_a_title_does_not_repeat_it_as_description_and_hides_empty_sections(): void
     {
-        $course = $this->course(['title' => 'CVS', 'slug' => 'cvs', 'short_description' => 'CVS', 'full_description' => 'CVS']);
+        $course = $this->course(['title' => 'CVS', 'slug' => 'cvs', 'short_description' => 'CVS', 'full_description' => 'CVS', 'certificate_available' => false]);
 
-        $html = $this->get(route('courses.show', 'cvs'))->assertOk()->assertDontSee('About this course')->assertDontSee('Course content')->assertDontSee('Next live classes')->getContent();
+        $html = $this->get(route('courses.show', 'cvs'))->assertOk()->assertDontSee('About this course')->assertDontSee('What you get')->assertDontSee('Course content')->assertDontSee('Next live classes')->getContent();
 
         $this->assertSame(1, substr_count($html, '<h1'));
         // The word appears in the title, breadcrumb and tab title, not once more as description text.

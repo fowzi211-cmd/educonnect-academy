@@ -90,6 +90,8 @@
                         __('Discussions with the lecturer and other students'),
                     ]);
                 @endphp
+                {{-- One generic line is not worth a heading; the section appears once the course has real features. --}}
+                @if (count($gets) > 1)
                 <section>
                     <h2 class="text-xl font-bold text-gray-900">{{ __('What you get') }}</h2>
                     <ul class="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-2 text-lg text-gray-800">
@@ -98,6 +100,7 @@
                         @endforeach
                     </ul>
                 </section>
+                @endif
 
                 {{-- Course content: titles only --}}
                 @if ($course->sections->isNotEmpty() && $lessonCount)
