@@ -56,7 +56,6 @@
                                 ['label' => __('Home'), 'color' => 'blue', 'items' => [$link('Home', 'home')]],
                                 ['label' => __('Courses'), 'color' => 'green', 'items' => [$link('Courses', 'courses.index', 'courses.*')]],
                                 ['label' => __('Lecturers'), 'color' => 'purple', 'items' => [$link('Lecturers', 'lecturers.index', 'lecturers.*')]],
-                                ['label' => __('For Lecturers'), 'color' => 'teal', 'items' => [$link('For Lecturers', 'for-lecturers')]],
                                 ['label' => __('About the Center'), 'color' => 'amber', 'items' => [
                                     $link('About', 'about'),
                                     $link('How It Works', 'how-it-works'),

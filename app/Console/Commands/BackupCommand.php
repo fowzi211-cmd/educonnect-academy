@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use ZipArchive;
 
@@ -32,6 +33,7 @@ class BackupCommand extends Command
         $zipPath = "{$backupDir}/backup_{$timestamp}.zip";
 
         $zip = new ZipArchive;
+        $tempFiles = [];
 
         if ($zip->open($zipPath, ZipArchive::CREATE) !== true) {
             $this->error("Could not create archive at {$zipPath}.");
@@ -43,8 +45,19 @@ class BackupCommand extends Command
             $dbPath = config('database.connections.sqlite.database');
 
             if ($dbPath && $dbPath !== ':memory:' && File::exists($dbPath)) {
-                $zip->addFile($dbPath, 'database.sqlite');
-                $this->info('Added database.sqlite.');
+                // A consistent snapshot (VACUUM INTO), not a raw copy of a file that may be mid-write.
+                $snapshot = $this->snapshotDatabase($backupDir, $timestamp);
+
+                if ($snapshot === null) {
+                    $zip->close();
+                    File::delete($zipPath);
+
+                    return self::FAILURE;
+                }
+
+                $zip->addFile($snapshot, 'database.sqlite');
+                $tempFiles[] = $snapshot;
+                $this->info('Added database.sqlite (integrity check: ok).');
             } else {
                 $this->warn('SQLite database file not found — skipping.');
             }
@@ -77,6 +90,7 @@ class BackupCommand extends Command
         }
 
         $zip->close();
+        File::delete($tempFiles);
 
         $this->info("Archived {$fileCount} uploaded file(s).");
         $this->info('Backup written to '.$zipPath.' ('.$this->humanSize(File::size($zipPath)).').');
@@ -84,6 +98,36 @@ class BackupCommand extends Command
         $this->pruneOldBackups($backupDir, (int) $this->option('keep'));
 
         return self::SUCCESS;
+    }
+
+    /** Writes a consistent copy of the live database and proves it opens and passes SQLite's own integrity check. */
+    protected function snapshotDatabase(string $backupDir, string $timestamp): ?string
+    {
+        $snapshot = "{$backupDir}/snapshot_{$timestamp}.sqlite";
+        File::delete($snapshot);
+
+        try {
+            $pdo = DB::connection()->getPdo();
+            $pdo->exec('VACUUM INTO '.$pdo->quote($snapshot));
+
+            $copy = new \PDO('sqlite:'.$snapshot);
+            $result = $copy->query('PRAGMA integrity_check')->fetchColumn();
+            $copy = null;
+        } catch (\Throwable $e) {
+            File::delete($snapshot);
+            $this->error('Could not snapshot the database: '.$e->getMessage());
+
+            return null;
+        }
+
+        if ($result !== 'ok') {
+            File::delete($snapshot);
+            $this->error('The database snapshot failed its integrity check: '.$result);
+
+            return null;
+        }
+
+        return $snapshot;
     }
 
     protected function pruneOldBackups(string $backupDir, int $keepDays): void
