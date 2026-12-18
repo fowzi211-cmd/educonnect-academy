@@ -1465,5 +1465,7 @@
     "{1} quiz|[2,*] quizzes": "{1} اختبار|[2,*] اختبارات",
     "{1} assignment|[2,*] assignments": "{1} تكليف|[2,*] تكاليف",
     "{0} no lessons|{1} 1 lesson|[2,*] :count lessons": "{0} بلا دروس|{1} درس واحد|[2,*] :count دروس",
-    "{1} Lecturer|[2,*] Lecturers": "{1} المحاضر|[2,*] المحاضرون"
+    "{1} Lecturer|[2,*] Lecturers": "{1} المحاضر|[2,*] المحاضرون",
+    "{1} 1 course|[2,*] :count courses": "{1} دورة واحدة|[2,*] :count دورات",
+    "Courses coming soon": "دورات قريباً"
 }

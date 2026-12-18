@@ -25,27 +25,22 @@
             </div>
         </div>
 
-        <!-- Stats strip -->
-        <div class="relative border-t border-white/15 bg-black/10">
-            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
-                <div>
-                    <div class="text-2xl sm:text-3xl font-extrabold text-white">{{ number_format($stats['courses']) }}+</div>
-                    <div class="mt-1 text-xs sm:text-sm text-white/75">{{ __('Published Courses') }}</div>
-                </div>
-                <div>
-                    <div class="text-2xl sm:text-3xl font-extrabold text-white">{{ number_format($stats['lecturers']) }}+</div>
-                    <div class="mt-1 text-xs sm:text-sm text-white/75">{{ __('Expert Lecturers') }}</div>
-                </div>
-                <div>
-                    <div class="text-2xl sm:text-3xl font-extrabold text-white">{{ number_format($stats['students']) }}+</div>
-                    <div class="mt-1 text-xs sm:text-sm text-white/75">{{ __('Active Students') }}</div>
-                </div>
-                <div>
-                    <div class="text-2xl sm:text-3xl font-extrabold text-white">{{ number_format($stats['categories']) }}+</div>
-                    <div class="mt-1 text-xs sm:text-sm text-white/75">{{ __('Subject Categories') }}</div>
+        <!-- Stats strip: only figures big enough to be worth showing -->
+        @if ($stats)
+            @php
+                $labels = ['courses' => __('Published Courses'), 'lecturers' => __('Expert Lecturers'), 'students' => __('Active Students'), 'categories' => __('Subject Categories')];
+            @endphp
+            <div class="relative border-t border-white/15 bg-black/10">
+                <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-2 {{ count($stats) >= 4 ? 'sm:grid-cols-4' : (count($stats) === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2') }} gap-6 text-center">
+                    @foreach ($stats as $key => $value)
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-extrabold text-white">{{ number_format($value) }}+</div>
+                            <div class="mt-1 text-xs sm:text-sm text-white/75">{{ $labels[$key] }}</div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
-        </div>
+        @endif
     </section>
 
     @include('partials.news-carousel')
@@ -95,13 +90,22 @@
     @if ($centers->isNotEmpty())
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <h2 class="text-3xl font-bold text-gray-900 text-center">{{ __('Our Training Centers') }}</h2>
-            <div class="mt-8 flex flex-wrap justify-center gap-4">
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach ($centers as $c)
-                    <a href="{{ route('centers.show', $c) }}" wire:navigate class="flex items-center gap-3 rounded-lg border-2 border-gray-900 bg-white px-5 py-3 text-lg font-semibold">
-                        @if ($c->logoUrl())
-                            <img src="{{ $c->logoUrl() }}" alt="" class="h-10 w-10 object-contain">
+                    @php $count = (int) ($centerCourseCounts[$c->id] ?? 0); @endphp
+                    <a href="{{ route('centers.show', $c) }}" wire:navigate class="block rounded-lg border-2 border-gray-900 bg-white p-5" style="border-top: 10px solid {{ $c->accent() }}">
+                        <div class="flex items-center gap-3">
+                            @if ($c->logoUrl())
+                                <img src="{{ $c->logoUrl() }}" alt="" class="h-12 w-12 object-contain">
+                            @else
+                                <span class="h-12 w-12 shrink-0 rounded-full flex items-center justify-center text-xl text-white" style="background: {{ $c->accent() }}">{{ mb_substr($c->name, 0, 1) }}</span>
+                            @endif
+                            <h3 class="text-xl font-bold text-gray-900">{{ $c->name }}</h3>
+                        </div>
+                        @if ($c->description)
+                            <p class="mt-3 text-gray-800 line-clamp-3">{{ \Illuminate\Support\Str::limit($c->description, 140) }}</p>
                         @endif
-                        {{ $c->name }}
+                        <p class="mt-3 font-medium text-gray-900">{{ $count ? trans_choice('{1} 1 course|[2,*] :count courses', $count, ['count' => $count]) : __('Courses coming soon') }}</p>
                     </a>
                 @endforeach
             </div>

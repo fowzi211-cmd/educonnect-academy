@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Course;
+use App\Models\Enrolment;
 use App\Models\Faq;
 use App\Models\NewsItem;
 use App\Models\Page;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PublicPageController extends Controller
@@ -20,15 +22,38 @@ class PublicPageController extends Controller
                 ->latest('published_at')
                 ->take(6)
                 ->get(),
-            'stats' => [
-                'courses' => Course::publicListing()->count(),
-                'lecturers' => User::role('lecturer')->count(),
-                'students' => User::role('student')->count(),
-                'categories' => Category::where('is_active', true)->count(),
-            ],
+            'stats' => $this->stats(),
             'centers' => \App\Models\Center::where('is_active', true)->where('is_mother', false)->orderBy('name')->get(),
+            'centerCourseCounts' => Course::publicListing()->selectRaw('center_id, count(*) as total')->groupBy('center_id')->pluck('total', 'center_id'),
             'newsItems' => NewsItem::published()->orderBy('position')->get(),
         ]);
+    }
+
+    /**
+     * The numbers under the hero. Small numbers advertise an empty site, so a figure appears only
+     * once it reaches a threshold, and the whole strip only when at least two real counts qualify.
+     * Counted from what visitors can see: courses that are published, the people teaching them and
+     * the students enrolled in them (not every account that ever registered).
+     *
+     * @return array<string, int>
+     */
+    private function stats(): array
+    {
+        $minimum = 10;
+        $courseIds = Course::publicListing()->pluck('id');
+
+        $counts = [
+            'courses' => $courseIds->count(),
+            'lecturers' => (int) DB::table('course_lecturers')->whereIn('course_id', $courseIds)->distinct()->count('user_id'),
+            'students' => (int) Enrolment::withoutGlobalScopes()->whereIn('course_id', $courseIds)->distinct()->count('user_id'),
+            'categories' => Category::where('is_active', true)->count(),
+        ];
+
+        $qualifying = array_filter($counts, fn (int $value) => $value >= $minimum);
+
+        $mainFigures = count(array_intersect_key($qualifying, array_flip(['courses', 'lecturers', 'students'])));
+
+        return $mainFigures >= 2 ? $qualifying : [];
     }
 
     public function about(): View
