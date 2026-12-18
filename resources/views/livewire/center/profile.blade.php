@@ -34,6 +34,15 @@
                 </div>
 
                 <div>
+                    <x-input-label for="brandColor" :value="__('Your color')" />
+                    <div class="mt-1 flex items-center gap-3">
+                        <input type="color" value="{{ $brandColor ?: '#111827' }}" x-data x-on:input="$wire.set('brandColor', $event.target.value)" class="h-10 w-16 border-2 border-gray-900 rounded">
+                        <x-text-input wire:model="brandColor" id="brandColor" class="w-32" dir="ltr" placeholder="#1d4ed8" />
+                    </div>
+                    <x-input-error :messages="$errors->get('brandColor')" class="mt-1" />
+                </div>
+
+                <div>
                     <x-input-label for="mailFromName" :value="__('Sender name on emails to students')" />
                     <x-text-input wire:model="mailFromName" id="mailFromName" class="block mt-1 w-full" placeholder="{{ $center->name }}" />
                     <x-input-error :messages="$errors->get('mailFromName')" class="mt-1" />
@@ -41,6 +50,20 @@
 
                 <x-primary-button>{{ __('Save') }}</x-primary-button>
             </form>
+
+            <div class="bg-white shadow-sm sm:rounded-lg p-6 space-y-4">
+                <h3 class="font-medium text-gray-900">{{ __('QR codes for printing') }}</h3>
+                <p class="text-lg">{{ __('Print them on a poster or leaflet. A phone camera opens the link.') }}</p>
+                <div class="grid sm:grid-cols-2 gap-6">
+                    @foreach (['page' => __('Your center page'), 'register' => __('Registration with your code')] as $type => $label)
+                        <div class="text-center space-y-2">
+                            <img src="{{ route('center.qr', $type) }}" alt="{{ $label }}" class="mx-auto h-48 w-48 border-2 border-gray-900 rounded bg-white p-2">
+                            <div class="font-medium">{{ $label }}</div>
+                            <a href="{{ route('center.qr', [$type, 'download' => 1]) }}" class="underline">{{ __('Download the image') }}</a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
 
             <div class="bg-white shadow-sm sm:rounded-lg p-6 space-y-3">
                 <h3 class="font-medium text-gray-900">{{ __('Agreement with the main center') }}</h3>

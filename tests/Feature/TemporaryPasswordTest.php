@@ -140,4 +140,40 @@ class TemporaryPasswordTest extends TestCase
     {
         $this->actingAs(User::factory()->create())->get(route('password.change'))->assertRedirect(route('dashboard'));
     }
+
+    public function test_a_temporary_password_lasts_a_week_and_then_stops_working(): void
+    {
+        app(CenterService::class)->createCenter('Karar', 'Hosham', 'h@example.com');
+        $admin = User::where('email', 'h@example.com')->first();
+        $password = app(CenterService::class)->issueTemporaryPassword($admin);
+
+        $this->assertEqualsWithDelta(now()->addDays(7)->timestamp, $admin->fresh()->temp_password_expires_at->timestamp, 5);
+
+        // Within the week it signs in.
+        \Livewire\Volt\Volt::test('pages.auth.login')->set('form.email', $admin->email)->set('form.password', $password)->call('login')->assertHasNoErrors();
+        auth()->logout();
+
+        // After the week it is refused, even though the password is right.
+        $this->travel(8)->days();
+        \Livewire\Volt\Volt::test('pages.auth.login')->set('form.email', $admin->email)->set('form.password', $password)->call('login')->assertHasErrors('form.email');
+        $this->assertGuest();
+    }
+
+    public function test_a_session_that_outlives_the_temporary_password_is_ended(): void
+    {
+        $user = User::factory()->create(['must_change_password' => true, 'temp_password_expires_at' => now()->subMinute()]);
+
+        $this->actingAs($user)->get(route('password.change'))->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_choosing_a_new_password_clears_the_expiry(): void
+    {
+        $user = User::factory()->create(['password' => 'Temp-Pass-1234', 'must_change_password' => true, 'temp_password_expires_at' => now()->addDay()]);
+
+        Livewire::actingAs($user)->test(ChangeTemporaryPassword::class)
+            ->set('current_password', 'Temp-Pass-1234')->set('password', 'Brand-New-Pass-99')->set('password_confirmation', 'Brand-New-Pass-99')->call('save');
+
+        $this->assertNull($user->fresh()->temp_password_expires_at);
+    }
 }

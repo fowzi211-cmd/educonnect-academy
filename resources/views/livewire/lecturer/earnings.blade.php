@@ -7,6 +7,32 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            @if (count($centerShares))
+                <div class="bg-white shadow-sm sm:rounded-lg p-4 space-y-3">
+                    <h3 class="font-medium text-gray-900">{{ __('Earnings in training centers') }}</h3>
+                    <p class="text-lg text-gray-800">{{ __('These are paid to you by each center, not by the platform.') }}</p>
+                    <table class="min-w-full text-lg">
+                        <thead>
+                            <tr>
+                                @foreach ([__('Center'), __('Your share'), __('Paid'), __('Still owed')] as $heading)
+                                    <th class="px-4 py-2 text-start font-medium">{{ $heading }}</th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($centerShares as $share)
+                                <tr class="border-t">
+                                    <td class="px-4 py-2">{{ $share['center']->name }}</td>
+                                    <td class="px-4 py-2" dir="ltr">{{ \App\Support\Money::format($share['row']['due']) }}</td>
+                                    <td class="px-4 py-2" dir="ltr">{{ \App\Support\Money::format($share['row']['paid']) }}</td>
+                                    <td class="px-4 py-2" dir="ltr">{{ $share['row']['balance'] ? \App\Support\Money::format($share['row']['balance']) : '—' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+
             <div class="grid sm:grid-cols-3 gap-4">
                 <div class="bg-white shadow-sm sm:rounded-lg p-4">
                     <div class="text-lg text-gray-800">{{ __('Available Balance') }}</div>

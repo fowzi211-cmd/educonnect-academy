@@ -27,11 +27,18 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
      *
      * @return array<string, string>
      */
+    /** A temporary password that nobody used within its week is dead and must be replaced. */
+    public function temporaryPasswordExpired(): bool
+    {
+        return $this->must_change_password && $this->temp_password_expires_at !== null && $this->temp_password_expires_at->isPast();
+    }
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'temp_password_expires_at' => 'datetime',
             'suspended_at' => 'datetime',
         ];
     }

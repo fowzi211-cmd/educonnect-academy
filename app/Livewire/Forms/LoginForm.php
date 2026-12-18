@@ -46,6 +46,14 @@ class LoginForm extends Form
             ]);
         }
 
+        if (Auth::user()->temporaryPasswordExpired()) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'form.email' => __('Your temporary password has expired. Ask for a new one.'),
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

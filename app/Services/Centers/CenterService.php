@@ -15,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 class CenterService
 {
     /** Set when a center was opened with a temporary password: shown once to the platform administrator, never stored. */
+    public const TEMP_PASSWORD_DAYS = 7;
+
     public ?string $issuedPassword = null;
 
     /** Open a center together with the person who runs it (a new account, or an existing one). */
@@ -124,6 +126,7 @@ class CenterService
         $user->forceFill([
             'password' => Hash::make($password),
             'must_change_password' => true,
+            'temp_password_expires_at' => now()->addDays(self::TEMP_PASSWORD_DAYS),
             'remember_token' => Str::random(60),
         ])->save();
 

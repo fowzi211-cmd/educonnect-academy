@@ -20,7 +20,7 @@ class Center extends Model
 
     protected $fillable = [
         'name', 'slug', 'join_code', 'is_mother', 'is_active', 'logo_path', 'description', 'mail_from_name',
-        'finance_model', 'share_percent', 'license_fee', 'license_currency', 'license_expires_at', 'terms_notes', 'last_reminded_at',
+        'lecturer_share_percent', 'brand_color', 'finance_model', 'share_percent', 'license_fee', 'license_currency', 'license_expires_at', 'terms_notes', 'last_reminded_at',
     ];
 
     protected function casts(): array
@@ -29,6 +29,7 @@ class Center extends Model
             'is_mother' => 'boolean',
             'is_active' => 'boolean',
             'share_percent' => 'decimal:2',
+            'lecturer_share_percent' => 'decimal:2',
             'license_fee' => 'decimal:2',
             'license_expires_at' => 'date',
             'last_reminded_at' => 'datetime',
@@ -46,6 +47,18 @@ class Center extends Model
         return $this->mail_from_name ?: $this->name;
     }
 
+    /** Lecturers the center presents publicly. */
+    public function lecturers(): BelongsToMany
+    {
+        return $this->members()->wherePivot('is_lecturer', true)->orderBy('users.name');
+    }
+
+    /** The center's own colour for its page; only a plain #rrggbb ever reaches a stylesheet. */
+    public function accent(): string
+    {
+        return preg_match('/^#[0-9a-fA-F]{6}$/', (string) $this->brand_color) ? $this->brand_color : '#111827';
+    }
+
     public function logoUrl(): ?string
     {
         return $this->logo_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->logo_path) : null;
@@ -61,7 +74,7 @@ class Center extends Model
 
     public function members(): BelongsToMany
     {
-        return $this->belongsToMany(User::class)->withPivot(['is_admin', 'is_lecturer', 'joined_via'])->withTimestamps();
+        return $this->belongsToMany(User::class)->withPivot(['is_admin', 'is_lecturer', 'joined_via', 'bio'])->withTimestamps();
     }
 
     public function courses(): HasMany

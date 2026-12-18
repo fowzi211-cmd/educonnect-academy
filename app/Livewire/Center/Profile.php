@@ -21,6 +21,8 @@ class Profile extends Component
 
     public string $mailFromName = '';
 
+    public string $brandColor = '';
+
     public $logo;
 
     public ?string $status = null;
@@ -30,6 +32,7 @@ class Profile extends Component
         $center = $this->center();
         $this->description = (string) $center->description;
         $this->mailFromName = (string) $center->mail_from_name;
+        $this->brandColor = (string) $center->brand_color;
     }
 
     private function center(): Center
@@ -45,11 +48,12 @@ class Profile extends Component
         $this->validate([
             'description' => ['nullable', 'string', 'max:2000'],
             'mailFromName' => ['nullable', 'string', 'max:100'],
+            'brandColor' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'logo' => ['nullable', 'image', 'max:2048'],
         ]);
 
         $center = $this->center();
-        $data = ['description' => $this->description ?: null, 'mail_from_name' => $this->mailFromName ?: null];
+        $data = ['description' => $this->description ?: null, 'mail_from_name' => $this->mailFromName ?: null, 'brand_color' => $this->brandColor ?: null];
 
         if ($this->logo) {
             if ($center->logo_path) {
@@ -80,6 +84,7 @@ class Profile extends Component
 
         return view('livewire.center.profile', [
             'center' => $center,
+            'registerUrl' => route('register', ['code' => $center->join_code]),
             'termsLabel' => $statements->termsLabel($center),
             'licenseState' => $statements->licenseState($center),
             'balance' => $statements->balance($center),

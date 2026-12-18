@@ -1,11 +1,11 @@
-<x-public-layout :title="$title" :description="$description">
+<x-public-layout :title="$title" :description="$description" :image="$image ?? null">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div class="flex flex-wrap items-center gap-6 border-2 border-gray-900 rounded-lg p-6 bg-white">
+        <div class="flex flex-wrap items-center gap-6 border-2 border-gray-900 rounded-lg p-6 bg-white" style="border-top: 10px solid {{ $center->accent() }}">
             @if ($center->logoUrl())
                 <img src="{{ $center->logoUrl() }}" alt="{{ $center->name }}" class="h-24 w-24 object-contain">
             @endif
             <div class="flex-1 min-w-[220px]">
-                <h1 class="text-3xl font-bold text-gray-900">{{ $center->name }}</h1>
+                <h1 class="text-3xl font-bold" style="color: {{ $center->accent() }}">{{ $center->name }}</h1>
                 @if ($center->description)
                     <p class="mt-2 text-lg text-gray-800 whitespace-pre-line">{{ $center->description }}</p>
                 @endif
@@ -20,6 +20,18 @@
                 @endauth
             </div>
         </div>
+
+        @if ($lecturers->isNotEmpty())
+            <h2 class="mt-10 text-2xl font-bold text-gray-900">{{ __('Our lecturers') }}</h2>
+            <div class="mt-4 flex flex-wrap gap-3">
+                @foreach ($lecturers as $lecturer)
+                    <a href="{{ route('centers.lecturers.show', [$center, $lecturer]) }}" wire:navigate class="flex items-center gap-3 rounded-lg border-2 border-gray-900 px-4 py-2 bg-white font-medium">
+                        <span class="h-9 w-9 rounded-full flex items-center justify-center text-white" style="background: {{ $center->accent() }}">{{ mb_substr($lecturer->name, 0, 1) }}</span>
+                        {{ $lecturer->name }}
+                    </a>
+                @endforeach
+            </div>
+        @endif
 
         <h2 class="mt-10 text-2xl font-bold text-gray-900">{{ __('Courses of this center') }}</h2>
         <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

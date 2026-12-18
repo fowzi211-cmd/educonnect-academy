@@ -21,7 +21,7 @@ class Centers extends Component
 
     public bool $temporaryPassword = false;
 
-    /** @var array{center: string, email: string, password: string, url: string}|null shown once, then cleared */
+    /** @var array{center: string, email: string, password: string, url: string, until: string}|null shown once, then cleared */
     public ?array $credentials = null;
 
     public ?int $editingId = null;
@@ -40,7 +40,7 @@ class Centers extends Component
         $center = $centers->createCenter($validated['name'], $validated['adminName'], $validated['adminEmail'], $this->temporaryPassword);
 
         if ($centers->issuedPassword) {
-            $this->credentials = ['center' => $center->name, 'email' => $validated['adminEmail'], 'password' => $centers->issuedPassword, 'url' => route('login')];
+            $this->credentials = ['center' => $center->name, 'email' => $validated['adminEmail'], 'password' => $centers->issuedPassword, 'url' => route('login'), 'until' => now()->addDays(CenterService::TEMP_PASSWORD_DAYS)->toDateString()];
         }
 
         $this->reset(['name', 'adminName', 'adminEmail', 'temporaryPassword']);
@@ -56,7 +56,7 @@ class Centers extends Component
         abort_unless($admin, 404);
 
         $password = $centers->issueTemporaryPassword($admin);
-        $this->credentials = ['center' => $center->name, 'email' => $admin->email, 'password' => $password, 'url' => route('login')];
+        $this->credentials = ['center' => $center->name, 'email' => $admin->email, 'password' => $password, 'url' => route('login'), 'until' => now()->addDays(CenterService::TEMP_PASSWORD_DAYS)->toDateString()];
     }
 
     public function clearCredentials(): void

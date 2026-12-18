@@ -83,6 +83,8 @@ Route::get('/', [PublicPageController::class, 'home'])->name('home');
 Route::get('about', [PublicPageController::class, 'about'])->name('about');
 Route::get('how-it-works', [PublicPageController::class, 'howItWorks'])->name('how-it-works');
 Route::get('assessments', [PublicPageController::class, 'assessments'])->name('assessments');
+Route::get('robots.txt', [\App\Http\Controllers\SeoController::class, 'robots'])->name('robots');
+Route::get('sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap'])->name('sitemap');
 Route::view('for-lecturers', 'public.for-lecturers')->name('for-lecturers');
 Route::get('faq', [PublicPageController::class, 'faq'])->name('faq');
 Route::get('contact', [PublicPageController::class, 'contact'])->name('contact');
@@ -94,6 +96,7 @@ Route::get('cookie-policy', [PublicPageController::class, 'cookiePolicy'])->name
 Route::get('courses', CourseCatalogue::class)->name('courses.index');
 Route::get('courses/{slug}', [PublicCourseController::class, 'show'])->name('courses.show');
 Route::get('c/{center:slug}', [\App\Http\Controllers\CenterPageController::class, 'show'])->name('centers.show');
+Route::get('c/{center:slug}/lecturers/{user}', [\App\Http\Controllers\CenterPageController::class, 'lecturer'])->name('centers.lecturers.show');
 Route::get('c/{center:slug}/courses/{slug}', [PublicCourseController::class, 'centerCourse'])->name('centers.courses.show');
 Route::get('lecturers', LecturerDirectory::class)->name('lecturers.index');
 Route::get('lecturers/{user}', [PublicCourseController::class, 'lecturerProfile'])->name('lecturers.show');
@@ -124,6 +127,8 @@ Route::get('lecturer-application', LecturerApplicationForm::class)
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('join-center', \App\Livewire\Student\JoinCenter::class)->name('join-center');
     Route::get('center/members', CenterMembers::class)->name('center.members');
+    Route::get('center/lecturer-payouts', \App\Livewire\Center\LecturerPayouts::class)->name('center.payouts');
+    Route::get('center/qr/{type}', [\App\Http\Controllers\CenterQrController::class, 'show'])->name('center.qr');
     Route::get('center/settings', \App\Livewire\Center\Profile::class)->name('center.settings');
     Route::get('center/export', [\App\Http\Controllers\CenterExportController::class, 'own'])->name('center.export');
     Route::post('center/leave', [\App\Http\Controllers\CenterEntryController::class, 'leave'])->name('center.leave');
@@ -190,6 +195,9 @@ Route::middleware(['auth', 'verified'])
         Route::get('centers', AdminCenters::class)
             ->middleware('permission:manage centers')
             ->name('centers');
+        Route::get('centers/overview', \App\Livewire\Admin\CenterOverview::class)
+            ->middleware('permission:manage centers')
+            ->name('centers.overview');
         Route::get('centers/{center}/terms', \App\Livewire\Admin\CenterTerms::class)
             ->middleware('permission:manage centers')
             ->name('centers.terms');

@@ -35,7 +35,7 @@ class ChangeTemporaryPassword extends Component
         ]);
 
         $user = Auth::user();
-        $user->forceFill(['password' => Hash::make($validated['password']), 'must_change_password' => false])->save();
+        $user->forceFill(['password' => Hash::make($validated['password']), 'must_change_password' => false, 'temp_password_expires_at' => null])->save();
         AuditLog::record('user.password_changed_by_self', subject: $user);
 
         return $this->redirect(route('dashboard'), navigate: true);

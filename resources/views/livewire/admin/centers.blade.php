@@ -1,6 +1,7 @@
 <div>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Training Centers') }}</h2>
+        <a href="{{ route('admin.centers.overview') }}" class="mt-2 inline-block underline">{{ __('Centers overview') }}</a>
     </x-slot>
 
     <div class="py-12">
@@ -9,6 +10,7 @@
                 <div class="border-2 border-gray-900 rounded-lg bg-amber-50 p-6 space-y-3" style="background:#fef3c7">
                     <h3 class="font-semibold text-lg">{{ __('Temporary password for :center', ['center' => $credentials['center']]) }}</h3>
                     <p class="text-lg">{{ __('It is shown only now. Send it to the administrator; they must choose their own password at first sign-in.') }}</p>
+                    <p class="text-lg">{{ __('It works until :date. After that, issue a new one.', ['date' => $credentials['until']]) }}</p>
                     <pre dir="ltr" class="bg-white border border-gray-900 rounded p-3 text-lg whitespace-pre-wrap select-all">{{ $credentials['url'] }}
 {{ $credentials['email'] }}
 {{ $credentials['password'] }}</pre>

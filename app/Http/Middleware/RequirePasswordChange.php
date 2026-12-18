@@ -13,6 +13,14 @@ class RequirePasswordChange
     {
         $user = $request->user();
 
+        if ($user && $user->temporaryPasswordExpired()) {
+            auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login');
+        }
+
         if ($user && $user->must_change_password
             && ! $request->routeIs('password.change')
             && ! $request->is('livewire/*', 'livewire-*/*')) {

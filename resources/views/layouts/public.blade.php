@@ -10,8 +10,25 @@
             <meta name="description" content="{{ $description }}">
         @endif
 
-        @include('partials.brand-colors')
+        @php
+            $canonical = url()->current();
+            $shareTitle = (($title ?? null) ? $title.' - ' : '').\App\Models\Setting::get('branding.platform_name', config('app.name'));
+            $shareImage = ($image ?? null) ?: \App\Models\Setting::logoUrl();
+        @endphp
+        <link rel="canonical" href="{{ $canonical }}">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="{{ \App\Models\Setting::get('branding.platform_name', config('app.name')) }}">
+        <meta property="og:title" content="{{ $shareTitle }}">
+        <meta property="og:url" content="{{ $canonical }}">
+        @if ($description ?? null)
+            <meta property="og:description" content="{{ $description }}">
+        @endif
+        @if ($shareImage)
+            <meta property="og:image" content="{{ str_starts_with($shareImage, 'http') ? $shareImage : url($shareImage) }}">
+        @endif
+        <meta name="twitter:card" content="summary">
 
+        @include('partials.brand-colors')
         <!-- Scripts -->
         @include('partials.asset-tags')
     </head>
@@ -26,7 +43,7 @@
                     <div class="flex justify-between items-center h-16">
                         <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-2.5 font-bold text-lg text-gray-900 shrink-0">
                             <img src="{{ \App\Models\Setting::logoUrl() }}" alt="{{ $platformName }}" class="h-12 w-auto">
-                            <span class="hidden sm:inline">{{ $platformName }}</span>
+                            <span class="hidden sm:inline lg:hidden xl:inline">{{ $platformName }}</span>
                         </a>
 
                         @php
@@ -50,14 +67,14 @@
                                 ]],
                             ];
                         @endphp
-                        <nav class="hidden md:flex items-center gap-2">
+                        <nav class="hidden lg:flex items-center gap-2">
                             @foreach ($publicMenu as $group)
                                 <x-menu-group :label="$group['label']" :color="$group['color']" :items="$group['items']" />
                             @endforeach
                         </nav>
 
                         <div class="flex items-center gap-3">
-                            <div class="hidden lg:block w-56">
+                            <div class="hidden xl:block w-56">
                                 <livewire:global-search key="public-desktop-search" />
                             </div>
 
@@ -75,11 +92,11 @@
                         </div>
                     </div>
 
-                    <div class="lg:hidden pb-3">
+                    <div class="xl:hidden pb-3">
                         <livewire:global-search key="public-mobile-search" />
                     </div>
 
-                    <nav class="md:hidden flex flex-wrap items-center gap-2 pb-3">
+                    <nav class="lg:hidden flex flex-wrap items-center gap-2 pb-3">
                         @foreach ($publicMenu as $group)
                             <x-menu-group :label="$group['label']" :color="$group['color']" :items="$group['items']" />
                         @endforeach

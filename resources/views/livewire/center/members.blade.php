@@ -31,6 +31,18 @@
                 <div class="mt-6"><x-primary-button>{{ __('Add member') }}</x-primary-button></div>
             </form>
 
+            @if ($bioFor)
+                <form wire:submit="saveBio" class="bg-white shadow-sm sm:rounded-lg p-6 space-y-3">
+                    <x-input-label for="bio" :value="__('What the center page says about this lecturer')" />
+                    <textarea wire:model="bio" id="bio" rows="4" class="rounded-md shadow-sm block w-full"></textarea>
+                    <x-input-error :messages="$errors->get('bio')" />
+                    <div class="flex gap-3">
+                        <x-primary-button>{{ __('Save') }}</x-primary-button>
+                        <button type="button" wire:click="$set('bioFor', null)" class="underline">{{ __('Cancel') }}</button>
+                    </div>
+                </form>
+            @endif
+
             <div class="flex">
                 <x-text-input wire:model.live.debounce.400ms="search" placeholder="{{ __('Search by name or email') }}" class="flex-1" />
             </div>
@@ -59,6 +71,9 @@
                                         <button type="button" wire:click="toggleLecturer({{ $member->id }})" class="underline">
                                             {{ $member->pivot->is_lecturer ? __('Remove lecturer role') : __('Make lecturer') }}
                                         </button>
+                                        @if ($member->pivot->is_lecturer)
+                                            <button type="button" wire:click="editBio({{ $member->id }})" class="underline">{{ __('Public bio') }}</button>
+                                        @endif
                                         <button type="button" wire:click="sendLink({{ $member->id }})" class="underline">{{ __('Send password link') }}</button>
                                         <button type="button" wire:click="remove({{ $member->id }})" wire:confirm="{{ __('Remove this person from the center?') }}" class="underline text-red-600">{{ __('Remove') }}</button>
                                     @endunless

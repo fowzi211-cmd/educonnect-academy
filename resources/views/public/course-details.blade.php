@@ -1,4 +1,4 @@
-<x-public-layout :title="$title" :description="$description">
+<x-public-layout :title="$title" :description="$description" :image="$course->image_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($course->image_path) : null">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <nav class="text-sm text-gray-600 mb-4">
             <a href="{{ route('courses.index') }}" wire:navigate class="hover:text-gray-900">{{ __('Course Catalogue') }}</a>
@@ -7,7 +7,7 @@
         </nav>
 
         @if ($course->center && ! $course->center->is_mother)
-            <a href="{{ route('centers.show', $course->center) }}" wire:navigate class="mb-4 flex w-fit items-center gap-3 rounded-lg border-2 border-gray-900 px-3 py-2 bg-white">
+            <a href="{{ route('centers.show', $course->center) }}" wire:navigate class="mb-4 flex w-fit items-center gap-3 rounded-lg border-2 border-gray-900 px-3 py-2 bg-white" style="border-inline-start: 10px solid {{ $course->center->accent() }}">
                 @if ($course->center->logoUrl())
                     <img src="{{ $course->center->logoUrl() }}" alt="{{ $course->center->name }}" class="h-8 w-8 object-contain">
                 @endif
@@ -54,10 +54,13 @@
 
             <div>
                 <h2 class="font-semibold text-gray-900">{{ __('Lecturer') }}</h2>
+                @php($centerLecturerIds = ($course->center && ! $course->center->is_mother) ? $course->center->lecturers()->pluck('users.id')->all() : [])
                 @foreach ($course->lecturers as $lecturer)
-                    {{-- Lecturers of a center have no public profile page unless approved as platform lecturers. --}}
-                    @php($hasProfile = $lecturer->lecturerProfile?->status === \App\Models\LecturerProfile::STATUS_APPROVED)
-                    <{{ $hasProfile ? 'a' : 'div' }} @if ($hasProfile) href="{{ route('lecturers.show', $lecturer) }}" wire:navigate @endif class="mt-2 flex items-center gap-3 {{ $hasProfile ? 'hover:opacity-80' : '' }}">
+                    {{-- A center's lecturer has a page inside the center; platform lecturers keep their own profile when approved. --}}
+                    @php($centerPage = in_array($lecturer->id, $centerLecturerIds, true))
+                    @php($hasProfile = $centerPage || $lecturer->lecturerProfile?->status === \App\Models\LecturerProfile::STATUS_APPROVED)
+                    @php($profileUrl = $centerPage ? route('centers.lecturers.show', [$course->center, $lecturer]) : ($hasProfile ? route('lecturers.show', $lecturer) : null))
+                    <{{ $hasProfile ? 'a' : 'div' }} @if ($hasProfile) href="{{ $profileUrl }}" wire:navigate @endif class="mt-2 flex items-center gap-3 {{ $hasProfile ? 'hover:opacity-80' : '' }}">
                         @if ($lecturer->lecturerProfile?->photo_path)
                             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($lecturer->lecturerProfile->photo_path) }}" alt="{{ $lecturer->name }}" class="h-10 w-10 rounded-full object-cover">
                         @else

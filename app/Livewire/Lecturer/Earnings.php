@@ -40,6 +40,7 @@ class Earnings extends Component
         $user = Auth::user();
 
         return view('livewire.lecturer.earnings', [
+            'centerShares' => app(\App\Services\Centers\CenterLecturerStatement::class)->forLecturer($user),
             'earnings' => CommissionEarning::where('user_id', $user->id)->with('course')->latest()->paginate(15),
             'payoutRequests' => PayoutRequest::where('user_id', $user->id)->latest('requested_at')->get(),
             'balances' => $payouts->availableBalances($user),

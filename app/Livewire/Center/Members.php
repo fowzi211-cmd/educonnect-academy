@@ -34,6 +34,10 @@ class Members extends Component
 
     public ?string $status = null;
 
+    public ?int $bioFor = null;
+
+    public string $bio = '';
+
     public function mount(): void
     {
         $this->center();
@@ -77,6 +81,27 @@ class Members extends Component
         $member = $this->membership($userId);
 
         $centers->setLecturer($this->center(), User::findOrFail($userId), ! $member->is_lecturer);
+    }
+
+    public function editBio(int $userId): void
+    {
+        $member = $this->membership($userId);
+        abort_unless($member->is_lecturer, 404);
+
+        $this->bioFor = $userId;
+        $this->bio = (string) $member->bio;
+    }
+
+    public function saveBio(): void
+    {
+        $this->validate(['bio' => ['nullable', 'string', 'max:1500']]);
+
+        $member = $this->membership((int) $this->bioFor);
+        abort_unless($member->is_lecturer, 404);
+
+        DB::table('center_user')->where('id', $member->id)->update(['bio' => $this->bio !== '' ? $this->bio : null]);
+        $this->reset(['bioFor', 'bio']);
+        $this->status = __('Saved.');
     }
 
     public function remove(int $userId): void

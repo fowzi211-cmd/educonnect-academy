@@ -56,6 +56,7 @@ new class extends Component
     if (\App\Support\CenterContext::restrictedId()) {
         $people[] = $item('Center Members', 'center.members');
         $administration[] = $item('Center Settings', 'center.settings');
+        $payments[] = $item('Lecturer Payouts', 'center.payouts');
     }
     if ($user->can('manage lecturer applications')) {
         $people[] = $item('Lecturer Applications', 'admin.lecturer-applications.index', 'admin.lecturer-applications.*');
