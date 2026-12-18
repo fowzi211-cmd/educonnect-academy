@@ -152,6 +152,19 @@
         </section>
     @endif
 
+    <!-- Lecturers and centers -->
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="border-2 border-gray-900 rounded-lg bg-white p-8 text-center">
+            <h2 class="text-3xl font-bold text-gray-900">{{ __('Are you a lecturer or do you run a training center?') }}</h2>
+            <p class="mt-3 text-lg text-gray-800 max-w-3xl mx-auto">
+                {{ __('Open your own center on the platform with your own page, courses and payments, or join us as a lecturer.') }}
+            </p>
+            <a href="{{ route('for-lecturers') }}" wire:navigate class="mt-6 inline-block rounded-lg border-2 border-gray-900 px-6 py-3 text-lg font-semibold text-white bg-gray-900">
+                {{ __('Learn more') }}
+            </a>
+        </div>
+    </section>
+
     <!-- CTA -->
     <section class="relative overflow-hidden bg-gray-900">
         <div class="pointer-events-none absolute inset-0 bg-brand-gradient opacity-20"></div>
