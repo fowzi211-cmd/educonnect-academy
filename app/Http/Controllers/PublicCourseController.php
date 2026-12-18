@@ -39,8 +39,23 @@ class PublicCourseController extends Controller
 
     private function page(Course $course): View
     {
+        // Only titles and counts are public; video links, files and lesson text stay behind enrolment.
+        $course->load(['sections.lessons.video']);
+
+        $lessons = $course->sections->flatMap->lessons;
+
         return view('public.course-details', [
             'course' => $course,
+            'lessonCount' => $lessons->count(),
+            'videoCount' => $lessons->where('content_type', \App\Models\Lesson::TYPE_VIDEO)->count(),
+            'totalSeconds' => (int) $lessons->sum(fn ($lesson) => $lesson->video?->duration_seconds ?? 0),
+            'upcomingClasses' => $course->liveClasses()
+                ->where('status', \App\Models\LiveClass::STATUS_SCHEDULED)->where('starts_at', '>=', now())
+                ->orderBy('starts_at')->limit(4)->get(),
+            'upcomingCount' => $course->liveClasses()
+                ->where('status', \App\Models\LiveClass::STATUS_SCHEDULED)->where('starts_at', '>=', now())->count(),
+            'quizCount' => $course->quizzes()->where('is_published', true)->count(),
+            'assignmentCount' => $course->assignments()->where('is_published', true)->count(),
             'title' => $course->title,
             'description' => $course->short_description,
         ]);
