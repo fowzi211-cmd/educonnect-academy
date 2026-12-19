@@ -27,6 +27,11 @@ new class extends Component
 
     $education = $people = $payments = $administration = $help = [];
 
+    // Inside a center, the menu shows that center only: pages that change the whole
+    // website are hidden until the super administrator leaves it.
+    $inCenter = \App\Support\CenterContext::isActingAsCenter();
+    $platformCan = fn (string $permission) => ! $inCenter && $user->can($permission);
+
     if ($user->hasRole('student')) {
         $education[] = $item('My Learning', 'my-courses.index', 'my-courses.*');
         $education[] = $item('My Assessments', 'my-assessments.index', 'my-assessments.*');
@@ -42,7 +47,7 @@ new class extends Component
     if ($user->can('review courses')) {
         $education[] = $item('Course Reviews', 'admin.courses.index', 'admin.courses.*');
     }
-    if ($user->can('manage categories')) {
+    if ($platformCan('manage categories')) {
         $education[] = $item('Categories', 'admin.categories');
         $education[] = $item('Lecture Rooms', 'admin.lecture-rooms');
     }
@@ -50,7 +55,7 @@ new class extends Component
         $education[] = $item($user->can('manage own courses') ? 'Teaching Profile' : 'Become a Lecturer', 'lecturer-application');
     }
 
-    if ($user->can('manage users')) {
+    if ($platformCan('manage users')) {
         $people[] = $item('Users', 'admin.users.index');
     }
     if (\App\Support\CenterContext::restrictedId()) {
@@ -58,7 +63,7 @@ new class extends Component
         $administration[] = $item('Center Settings', 'center.settings');
         $payments[] = $item('Lecturer Payouts', 'center.payouts');
     }
-    if ($user->can('manage lecturer applications')) {
+    if ($platformCan('manage lecturer applications')) {
         $people[] = $item('Lecturer Applications', 'admin.lecturer-applications.index', 'admin.lecturer-applications.*');
     }
     if ($user->can('manage enrolments')) {
@@ -69,7 +74,7 @@ new class extends Component
         $payments[] = $item('Finance', 'admin.finance.transactions', 'admin.finance.*');
     }
 
-    if ($user->can('manage content')) {
+    if ($platformCan('manage content')) {
         $administration[] = [
             'label' => __('Content'),
             'url' => route('admin.pages'),
@@ -79,21 +84,21 @@ new class extends Component
     if ($user->can('manage certificates')) {
         $administration[] = $item('Certificates', 'admin.certificates');
     }
-    if ($user->can('view reports')) {
+    if ($platformCan('view reports')) {
         $administration[] = $item('Reports', 'admin.reports');
     }
-    if ($user->can('view audit logs')) {
+    if ($platformCan('view audit logs')) {
         $administration[] = $item('Audit Logs', 'admin.audit-logs');
     }
-    if ($user->can('manage centers')) {
+    if ($platformCan('manage centers')) {
         $administration[] = $item('Training Centers', 'admin.centers');
     }
-    if ($user->can('manage settings')) {
+    if ($platformCan('manage settings')) {
         $administration[] = $item('Settings', 'admin.settings');
     }
 
     $help[] = $item('Support', 'support-tickets.index', 'support-tickets.*');
-    if ($user->can('manage support tickets')) {
+    if ($platformCan('manage support tickets')) {
         $help[] = $item('Support Tickets', 'admin.support-tickets.index', 'admin.support-tickets.*');
     }
 

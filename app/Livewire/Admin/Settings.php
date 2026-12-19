@@ -97,6 +97,11 @@ class Settings extends Component
 
     public function mount(): void
     {
+        // These are the whole website's settings; inside a center the person means that center's.
+        if (\App\Support\CenterContext::isActingAsCenter()) {
+            $this->redirectRoute('center.settings');
+        }
+
         $this->paypal_mode = (string) Setting::get('paypal.mode', 'sandbox');
         $this->paypal_client_id = (string) Setting::get('paypal.client_id', '');
         $this->paypal_webhook_id = (string) Setting::get('paypal.webhook_id', '');
